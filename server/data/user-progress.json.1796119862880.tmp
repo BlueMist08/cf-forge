@@ -1,0 +1,41 @@
+{
+  "completedConcepts": [
+    "m0-cpp-zero"
+  ],
+  "completedChecks": [
+    "mc-0-1"
+  ],
+  "solvedLabs": {
+    "lab-m0-watermelon": {
+      "solvedAt": "2026-12-01T10:09:55.586Z",
+      "usedHints": 1,
+      "skippedToCode": false,
+      "attempts": 1
+    }
+  },
+  "coldSolved": {},
+  "patternArenaStats": {
+    "answered": 1,
+    "correct": 1,
+    "bestStreak": 1,
+    "currentStreak": 1
+  },
+  "reviewQueue": [
+    {
+      "problemId": "lab-m0-watermelon",
+      "dueAt": "2026-12-02T10:09:55.586Z",
+      "intervalDays": 1,
+      "reason": "Used hints in guided lab"
+    }
+  ],
+  "drafts": {
+    "lab-m0-watermelon": "#include <iostream>\nusing namespace std;\nint main(){ int w; cin >> w; if(w > 2 && w % 2 == 0) cout << \"YES\\n\"; else cout << \"NO\\n\"; return 0; }"
+  },
+  "cfHandle": "",
+  "cfSolvedIds": [],
+  "settings": {
+    "geminiApiKey": "",
+    "cpTemplateUnlocked": false,
+    "preferCpTemplate": false
+  }
+}

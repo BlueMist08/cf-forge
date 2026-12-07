@@ -1,0 +1,8 @@
+node_modules
+dist
+client/dist
+server/sandbox/*
+!server/sandbox/.gitkeep
+server/data/user-progress.json
+server/data/backups/
+.env
