@@ -101,7 +101,7 @@ export const CppEditorPanel: React.FC<Props> = ({
   };
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 min-w-0">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -130,7 +130,7 @@ int main() {
           )}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={handleRunCustom}
             disabled={running}
@@ -148,7 +148,7 @@ int main() {
         </div>
       </div>
 
-      <div className="rounded-xl overflow-hidden border border-slate-800">
+      <div className="rounded-xl overflow-hidden border border-slate-800 min-w-0">
         <CodeMirror
           value={code}
           height="320px"
@@ -165,9 +165,9 @@ int main() {
       </div>
 
       {/* Output / Custom / Coach Tabs */}
-      <div className="rounded-xl bg-slate-950 border border-slate-800 overflow-hidden">
-        <div className="flex items-center justify-between border-b border-slate-800 px-3 bg-slate-900/60">
-          <div className="flex gap-1">
+      <div className="rounded-xl bg-slate-950 border border-slate-800 overflow-hidden min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-3 bg-slate-900/60">
+          <div className="flex flex-wrap gap-1">
             <button
               onClick={() => setActiveTab('tests')}
               className={`px-3 py-2 text-xs font-medium border-b-2 ${

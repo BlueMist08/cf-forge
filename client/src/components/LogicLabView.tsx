@@ -11,15 +11,25 @@ import {
   Trash2,
 } from 'lucide-react';
 import { PROOF_CARDS } from '../data/logic/proofCards';
+import { THINKING_VIDEO_TIERS, ThinkingVideoTierMeta } from '../data/logic/thinkingVideos';
 import { getCuratedVideosForScope } from '../data/videos';
-import { CustomVideoEntry, ObservationEntry, ProofCard, UserProgress, VideoOverride } from '../data/types';
+import {
+  CustomVideoEntry,
+  ObservationEntry,
+  ProofCard,
+  UserProgress,
+  VideoOverride,
+  VideoRatingTier,
+} from '../data/types';
 import { RichText } from './RichText';
 import { VideoPlaylistPanel } from './VideoPlaylistPanel';
+import { ModuleSubTab } from './ModuleWorkspace';
 
 export type LogicSubTab = 'proofs' | 'videos' | 'journal';
 
 interface Props {
   subTab: LogicSubTab;
+  initialProofId?: string;
   progress: UserProgress;
   onChangeSubTab: (tab: LogicSubTab) => void;
   onCompleteCheck: (checkId: string) => void;
@@ -30,6 +40,7 @@ interface Props {
   onDeleteCustomVideo: (scopeId: string, videoId: string) => void;
   onAddObservation: (entry: ObservationEntry) => void;
   onDeleteObservation: (id: string) => void;
+  onOpenModule?: (moduleId: string, subTab?: ModuleSubTab) => void;
 }
 
 const PROOF_CATEGORIES: Array<'All' | ProofCard['category']> = [
@@ -53,8 +64,35 @@ const OBS_CATEGORIES = [
   'Other',
 ];
 
+const TIER_CARD_STYLES: Record<
+  ThinkingVideoTierMeta['accent'],
+  { borderActive: string; badge: string; text: string }
+> = {
+  emerald: {
+    borderActive: 'border-emerald-400 bg-emerald-500/15',
+    badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
+    text: 'text-emerald-300',
+  },
+  cyan: {
+    borderActive: 'border-cyan-400 bg-cyan-500/15',
+    badge: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
+    text: 'text-cyan-300',
+  },
+  violet: {
+    borderActive: 'border-violet-400 bg-violet-500/15',
+    badge: 'bg-violet-500/20 text-violet-300 border-violet-500/30',
+    text: 'text-violet-300',
+  },
+  amber: {
+    borderActive: 'border-amber-400 bg-amber-500/15',
+    badge: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
+    text: 'text-amber-300',
+  },
+};
+
 export const LogicLabView: React.FC<Props> = ({
   subTab,
+  initialProofId,
   progress,
   onChangeSubTab,
   onCompleteCheck,
@@ -65,9 +103,21 @@ export const LogicLabView: React.FC<Props> = ({
   onDeleteCustomVideo,
   onAddObservation,
   onDeleteObservation,
+  onOpenModule,
 }) => {
   const [proofCat, setProofCat] = useState<'All' | ProofCard['category']>('All');
+  const [highlightedProofId, setHighlightedProofId] = useState<string | undefined>(initialProofId);
   const [checkAnswers, setCheckAnswers] = useState<Record<string, number>>({});
+  const [videoRatingTier, setVideoRatingTier] = useState<'All' | VideoRatingTier>('All');
+
+  React.useEffect(() => {
+    if (initialProofId) {
+      setProofCat('All');
+      setHighlightedProofId(initialProofId);
+      const el = document.getElementById(`proof-card-${initialProofId}`);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [initialProofId]);
 
   // Observation Journal state
   const [problemRef, setProblemRef] = useState('');
@@ -80,13 +130,20 @@ export const LogicLabView: React.FC<Props> = ({
     progress.completedChecks.includes(c.check.id)
   ).length;
 
+  const curatedThinkingVideos = useMemo(
+    () => getCuratedVideosForScope('logic-thinking-videos'),
+    []
+  );
+  const customThinkingVideos = progress.customVideos['logic-thinking-videos'] ?? [];
+  const watchedSet = useMemo(
+    () => new Set(progress.watchedVideoIds),
+    [progress.watchedVideoIds]
+  );
   const logicVideoIds = [
-    ...getCuratedVideosForScope('logic-thinking-videos').map((v) => v.id),
-    ...(progress.customVideos['logic-thinking-videos'] ?? []).map((v) => v.id),
+    ...curatedThinkingVideos.map((v) => v.id),
+    ...customThinkingVideos.map((v) => v.id),
   ];
-  const logicVideosWatched = logicVideoIds.filter((id) =>
-    progress.watchedVideoIds.includes(id)
-  ).length;
+  const logicVideosWatched = logicVideoIds.filter((id) => watchedSet.has(id)).length;
 
   const visibleProofs = useMemo(
     () =>
@@ -253,8 +310,11 @@ export const LogicLabView: React.FC<Props> = ({
               return (
                 <div
                   key={card.id}
+                  id={`proof-card-${card.id}`}
                   className={`rounded-2xl border p-5 space-y-4 ${
-                    passed
+                    highlightedProofId === card.id
+                      ? 'bg-indigo-950/30 border-indigo-400 ring-1 ring-indigo-400/50'
+                      : passed
                       ? 'bg-emerald-950/15 border-emerald-500/35'
                       : 'bg-slate-900/70 border-slate-800'
                   }`}
@@ -267,7 +327,9 @@ export const LogicLabView: React.FC<Props> = ({
                       <span className="text-[11px] font-mono text-slate-400">
                         CF {card.ratingRange}
                       </span>
-                      <h3 className="text-base font-bold text-white">{card.title}</h3>
+                      <h3 className="text-base font-bold text-white">
+                        <RichText text={card.title} />
+                      </h3>
                     </div>
                     {passed && (
                       <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-300">
@@ -359,18 +421,98 @@ export const LogicLabView: React.FC<Props> = ({
 
       {/* ==================== TAB 2: PROBLEM-SOLVING VIDEOS ==================== */}
       {subTab === 'videos' && (
-        <VideoPlaylistPanel
-          scopeId="logic-thinking-videos"
-          scopeTitle="Problem-Solving & Intuition Walkthroughs (Errichto, CP-31, Colin Galen)"
-          progress={progress}
-          onToggleWatched={onToggleWatchedVideo}
-          onSetOverride={onSetVideoOverride}
-          onResetOverride={onResetVideoOverride}
-          onAddCustomVideo={onAddCustomVideo}
-          onDeleteCustomVideo={onDeleteCustomVideo}
-          onContinueToLearn={() => onChangeSubTab('proofs')}
-          continueLabel="Go to 1. Why It Works Proofs"
-        />
+        <div className="space-y-4">
+          {/* Codeforces Rating Tier Filter Cards */}
+          <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+            <button
+              type="button"
+              onClick={() => setVideoRatingTier('All')}
+              className={`text-left rounded-2xl border p-3.5 space-y-1.5 transition ${
+                videoRatingTier === 'All'
+                  ? 'border-rose-400 bg-rose-500/15'
+                  : 'bg-slate-900/70 border-slate-800 hover:border-slate-600'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-xs font-bold text-rose-300">All Ratings</span>
+                <span className="text-[10px] px-1.5 py-0.5 rounded border bg-rose-500/20 text-rose-300 border-rose-500/30">
+                  All 4 Tiers
+                </span>
+              </div>
+              <div className="text-[11px] text-slate-300 leading-snug">
+                Full intuition progression from 800 to 1900+
+              </div>
+              <div className="text-[11px] font-mono text-slate-400 pt-0.5">
+                {logicVideosWatched} / {logicVideoIds.length} watched
+              </div>
+            </button>
+
+            {THINKING_VIDEO_TIERS.map((t) => {
+              const isSelected = videoRatingTier === t.id;
+              const style = TIER_CARD_STYLES[t.accent];
+              const tierVideos = curatedThinkingVideos.filter((v) => v.ratingTier === t.id);
+              const tierWatched = tierVideos.filter((v) => watchedSet.has(v.id)).length;
+
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setVideoRatingTier(t.id)}
+                  className={`text-left rounded-2xl border p-3.5 space-y-1.5 transition ${
+                    isSelected
+                      ? style.borderActive
+                      : 'bg-slate-900/70 border-slate-800 hover:border-slate-600'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-1.5">
+                    <span className={`font-mono text-xs font-bold whitespace-nowrap ${style.text}`}>
+                      CF {t.label}
+                    </span>
+                    <span className={`text-[10px] px-1.5 py-0.5 rounded border whitespace-nowrap ${style.badge}`}>
+                      {t.rankLabel}
+                    </span>
+                  </div>
+                  <div className="text-[11px] text-slate-300 leading-snug line-clamp-2">
+                    {t.focus}
+                  </div>
+                  <div className="text-[11px] font-mono text-slate-400 pt-0.5">
+                    {tierWatched} / {tierVideos.length} watched
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          <VideoPlaylistPanel
+            scopeId="logic-thinking-videos"
+            scopeTitle="Problem-Solving & Intuition Walkthroughs (Errichto, William Lin, Priyansh, Colin Galen)"
+            progress={progress}
+            activeRatingTier={videoRatingTier}
+            activeRatingLabel={
+              videoRatingTier === 'All'
+                ? undefined
+                : `CF ${THINKING_VIDEO_TIERS.find((t) => t.id === videoRatingTier)?.label}`
+            }
+            onToggleWatched={onToggleWatchedVideo}
+            onSetOverride={onSetVideoOverride}
+            onResetOverride={onResetVideoOverride}
+            onAddCustomVideo={onAddCustomVideo}
+            onDeleteCustomVideo={onDeleteCustomVideo}
+            onContinueToLearn={() => onChangeSubTab('proofs')}
+            continueLabel="Go to 1. Why It Works Proofs"
+            onOpenRelatedModule={(modId) => onOpenModule?.(modId, 'practice')}
+            onOpenRelatedProof={(proofId) => {
+              setProofCat('All');
+              setHighlightedProofId(proofId);
+              onChangeSubTab('proofs');
+              setTimeout(() => {
+                document
+                  .getElementById(`proof-card-${proofId}`)
+                  ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }, 80);
+            }}
+          />
+        </div>
       )}
 
       {/* ==================== TAB 3: MISSED OBSERVATION LOG ==================== */}

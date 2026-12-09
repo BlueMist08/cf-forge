@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
   Brain,
@@ -9,10 +9,13 @@ import {
   GraduationCap,
   Layers,
   Map,
+  Menu,
   PlaySquare,
+  Search,
   Settings,
   Target,
   Trophy,
+  X,
 } from 'lucide-react';
 import { fetchProgress, resetProgressApi, saveProgress } from './api';
 import { ALL_MODULES, getModuleById } from './data/curriculum';
@@ -26,14 +29,37 @@ import {
   VideoOverride,
 } from './data/types';
 import { TodaySession } from './components/dashboard/TodaySession';
-import { RoadmapView } from './components/dashboard/RoadmapView';
-import { PlaylistMapView } from './components/dashboard/PlaylistMapView';
-import { ModuleSubTab, ModuleWorkspace } from './components/ModuleWorkspace';
-import { MathStudioView, MathSubTab } from './components/MathStudioView';
-import { LogicLabView, LogicSubTab } from './components/LogicLabView';
-import { PatternArenaView } from './components/PatternArenaView';
-import { CodeforcesSyncView } from './components/CodeforcesSyncView';
-import { SettingsView } from './components/SettingsView';
+import type { ModuleSubTab } from './components/ModuleWorkspace';
+import type { MathSubTab } from './components/MathStudioView';
+import type { LogicSubTab } from './components/LogicLabView';
+
+const RoadmapView = lazy(() =>
+  import('./components/dashboard/RoadmapView').then((m) => ({ default: m.RoadmapView }))
+);
+const PlaylistMapView = lazy(() =>
+  import('./components/dashboard/PlaylistMapView').then((m) => ({ default: m.PlaylistMapView }))
+);
+const ModuleWorkspace = lazy(() =>
+  import('./components/ModuleWorkspace').then((m) => ({ default: m.ModuleWorkspace }))
+);
+const MathStudioView = lazy(() =>
+  import('./components/MathStudioView').then((m) => ({ default: m.MathStudioView }))
+);
+const LogicLabView = lazy(() =>
+  import('./components/LogicLabView').then((m) => ({ default: m.LogicLabView }))
+);
+const PatternArenaView = lazy(() =>
+  import('./components/PatternArenaView').then((m) => ({ default: m.PatternArenaView }))
+);
+const CodeforcesSyncView = lazy(() =>
+  import('./components/CodeforcesSyncView').then((m) => ({ default: m.CodeforcesSyncView }))
+);
+const SettingsView = lazy(() =>
+  import('./components/SettingsView').then((m) => ({ default: m.SettingsView }))
+);
+const GlobalSearchModal = lazy(() =>
+  import('./components/GlobalSearchModal').then((m) => ({ default: m.GlobalSearchModal }))
+);
 
 type TabId =
   | 'today'
@@ -71,6 +97,7 @@ const INITIAL_PROGRESS: UserProgress = {
     geminiApiKey: '',
     cpTemplateUnlocked: false,
     preferCpTemplate: false,
+    dailyGoal: 3,
   },
 };
 
@@ -79,15 +106,30 @@ export function App() {
   const [activeModuleId, setActiveModuleId] = useState<string>(ALL_MODULES[0].id);
   const [moduleSubTab, setModuleSubTab] = useState<ModuleSubTab>('learn');
   const [selectedProblemId, setSelectedProblemId] = useState<string | undefined>(undefined);
+  const [initialLessonIdx, setInitialLessonIdx] = useState<number | undefined>(undefined);
   const [activeMathTierId, setActiveMathTierId] = useState<MathRatingTierId>(MATH_TIERS[0].id);
   const [mathSubTab, setMathSubTab] = useState<MathSubTab>('teach');
   const [selectedMathProblemId, setSelectedMathProblemId] = useState<string | undefined>(undefined);
   const [logicSubTab, setLogicSubTab] = useState<LogicSubTab>('proofs');
+  const [initialProofId, setInitialProofId] = useState<string | undefined>(undefined);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   const [progress, setProgress] = useState<UserProgress>(INITIAL_PROGRESS);
   const progressRef = useRef<UserProgress>(INITIAL_PROGRESS);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchOpen((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   useEffect(() => {
     let mounted = true;
@@ -110,6 +152,8 @@ export function App() {
         };
         progressRef.current = normalized;
         setProgress(normalized);
+        const upNext = ALL_MODULES.find((m) => !normalized.completedConcepts.includes(m.id));
+        if (upNext) setActiveModuleId(upNext.id);
       })
       .catch(() => {
         // Fallback to initial state if server temporarily unreachable
@@ -140,9 +184,15 @@ export function App() {
     void persistProgress(next);
   };
 
-  const handleOpenModule = (moduleId: string, subTab: ModuleSubTab = 'learn', problemId?: string) => {
+  const handleOpenModule = (
+    moduleId: string,
+    subTab: ModuleSubTab = 'learn',
+    problemId?: string,
+    lessonIdx?: number
+  ) => {
     setActiveModuleId(moduleId);
     setModuleSubTab(subTab);
+    setInitialLessonIdx(lessonIdx);
     if (problemId) {
       setSelectedProblemId(problemId);
     } else {
@@ -150,6 +200,7 @@ export function App() {
       setSelectedProblemId(firstProb?.id);
     }
     setActiveTab('module');
+    setMobileMenuOpen(false);
   };
 
   const handleOpenMath = (tierId: MathRatingTierId, subTab: MathSubTab = 'teach', problemId?: string) => {
@@ -162,6 +213,14 @@ export function App() {
       setSelectedMathProblemId(firstProb?.id);
     }
     setActiveTab('maths');
+    setMobileMenuOpen(false);
+  };
+
+  const handleOpenLogic = (subTab: LogicSubTab = 'proofs', proofId?: string) => {
+    setLogicSubTab(subTab);
+    setInitialProofId(proofId);
+    setActiveTab('logic');
+    setMobileMenuOpen(false);
   };
 
   const handleCompleteCheck = (checkId: string) => {
@@ -462,29 +521,104 @@ export function App() {
     { id: 'settings', label: 'Settings & Backup', icon: <Settings className="w-4 h-4" /> },
   ];
 
+  const activeTabLabel = navItems.find((i) => i.id === activeTab)?.label ?? 'CF Forge';
+
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col md:flex-row">
-      {/* Sidebar */}
-      <aside className="w-full md:w-64 bg-slate-900/90 border-b md:border-b-0 md:border-r border-slate-800 p-4 flex flex-col justify-between gap-4 shrink-0">
-        <div className="space-y-5">
-          <div className="flex items-center gap-2.5 px-2">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-indigo-500 flex items-center justify-center text-slate-950 font-black">
-              <GraduationCap className="w-5 h-5" />
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col lg:flex-row">
+      {/* Mobile / Tablet Sticky Top Bar */}
+      <header className="lg:hidden sticky top-0 z-30 h-14 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-3.5 flex items-center justify-between gap-2 shrink-0">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(true)}
+            aria-label="Open navigation menu"
+            className="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 shrink-0"
+          >
+            <Menu className="w-4 h-4" />
+          </button>
+          <div className="min-w-0">
+            <div className="text-xs font-bold text-white leading-tight truncate">
+              CF Forge • <span className="text-cyan-300">{activeTabLabel}</span>
             </div>
-            <div>
-              <div className="font-bold text-white leading-tight">CF Forge</div>
-              <div className="text-[11px] text-cyan-400 font-mono">Zero-to-CF Studio</div>
+            <div className="text-[10px] font-mono text-emerald-400 truncate">
+              Practice {solvedPracticeCount}/{ALL_PRACTICE_PROBLEMS.length} • Maths {solvedMathPracticeCount}/{ALL_MATH_PROBLEMS.length}
             </div>
           </div>
+        </div>
 
-          <nav className="space-y-1">
+        <button
+          type="button"
+          onClick={() => setSearchOpen(true)}
+          aria-label="Search curriculum"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 shrink-0"
+        >
+          <Search className="w-3.5 h-3.5 text-cyan-400" />
+          <span>Search</span>
+        </button>
+      </header>
+
+      {/* Mobile Drawer Backdrop */}
+      {mobileMenuOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-xs lg:hidden"
+          onClick={() => setMobileMenuOpen(false)}
+        />
+      )}
+
+      {/* Sidebar (Slide-over on < lg, Sticky full-height on >= lg) */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 w-72 lg:w-64 lg:static lg:sticky lg:top-0 lg:h-screen overflow-y-auto bg-slate-900/95 border-r border-slate-800 p-3.5 flex flex-col justify-between gap-3 shrink-0 transition-transform duration-200 ${
+          mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+        }`}
+      >
+        <div className="space-y-3">
+          <div className="flex items-center justify-between gap-2 px-1.5">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-400 to-indigo-500 flex items-center justify-center text-slate-950 font-black">
+                <GraduationCap className="w-4 h-4" />
+              </div>
+              <div>
+                <div className="font-bold text-sm text-white leading-tight">CF Forge</div>
+                <div className="text-[10px] text-cyan-400 font-mono">Zero-to-CF Studio</div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(false)}
+              aria-label="Close navigation menu"
+              className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              setSearchOpen(true);
+            }}
+            className="w-full flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-slate-950/90 hover:bg-slate-800 border border-slate-800 text-xs text-slate-400 hover:text-white transition"
+          >
+            <span className="inline-flex items-center gap-2">
+              <Search className="w-3.5 h-3.5 text-cyan-400" /> Quick Search...
+            </span>
+            <kbd className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-400">
+              Ctrl+K
+            </kbd>
+          </button>
+
+          <nav className="space-y-0.5">
             {navItems.map((item) => {
               const active = activeTab === item.id;
               return (
                 <button
                   key={item.id}
-                  onClick={() => setActiveTab(item.id)}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${
+                  onClick={() => {
+                    setActiveTab(item.id);
+                    setMobileMenuOpen(false);
+                  }}
+                  className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
                     active
                       ? 'bg-cyan-500/15 text-cyan-200 border border-cyan-500/30'
                       : 'text-slate-400 hover:text-white hover:bg-slate-800/60 border border-transparent'
@@ -498,14 +632,14 @@ export function App() {
           </nav>
 
           {/* Module Quick Switcher */}
-          <div className="space-y-1.5 pt-2 border-t border-slate-800">
-            <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 px-1 flex items-center gap-1">
+          <div className="space-y-1 pt-2 border-t border-slate-800">
+            <label className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 px-1 flex items-center gap-1">
               <Layers className="w-3 h-3" /> Active Module
             </label>
             <select
               value={activeModule.id}
               onChange={(e) => handleOpenModule(e.target.value, moduleSubTab)}
-              className="w-full bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-cyan-500"
+              className="w-full bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-cyan-500"
             >
               {ALL_MODULES.map((m) => (
                 <option key={m.id} value={m.id}>
@@ -517,8 +651,8 @@ export function App() {
         </div>
 
         {/* Footer Progress + 1-Click Backup */}
-        <div className="space-y-2.5 pt-3 border-t border-slate-800">
-          <div className="rounded-xl bg-slate-950/90 border border-slate-800 p-3 space-y-1.5 text-[11px]">
+        <div className="space-y-2 pt-2.5 border-t border-slate-800">
+          <div className="rounded-xl bg-slate-950/90 border border-slate-800 p-2.5 space-y-1 text-[11px]">
             <div className="flex items-center justify-between text-slate-300">
               <span>Practice Bank</span>
               <span className="font-mono text-emerald-400">
@@ -544,7 +678,7 @@ export function App() {
 
           <button
             onClick={handleQuickDownloadBackup}
-            className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-cyan-300"
+            className="w-full inline-flex items-center justify-center gap-2 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-cyan-300"
           >
             <Download className="w-3.5 h-3.5" />
             Backup (.json)
@@ -553,141 +687,156 @@ export function App() {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 p-5 md:p-7 overflow-y-auto">
+      <main className="flex-1 min-w-0 p-4 sm:p-5 lg:p-7 overflow-y-auto overflow-x-hidden">
         {loading ? (
           <div className="text-sm text-slate-400">Loading CF Forge workspace...</div>
         ) : (
           <div className="max-w-6xl mx-auto">
-            {activeTab === 'today' && (
-              <TodaySession
-                progress={progress}
-                onOpenModule={handleOpenModule}
-                onOpenMath={handleOpenMath}
-                onOpenLogic={(sub = 'proofs') => {
-                  setLogicSubTab(sub);
-                  setActiveTab('logic');
-                }}
-                onOpenPatterns={() => setActiveTab('patterns')}
-                onOpenPlaylist={() => setActiveTab('playlist')}
-                onOpenBackup={() => setActiveTab('settings')}
-              />
-            )}
+            <Suspense
+              fallback={
+                <div className="rounded-2xl bg-slate-900/60 border border-slate-800 p-6 text-xs font-mono text-slate-400">
+                  Loading workspace view...
+                </div>
+              }
+            >
+              {activeTab === 'today' && (
+                <TodaySession
+                  progress={progress}
+                  onOpenModule={handleOpenModule}
+                  onOpenMath={handleOpenMath}
+                  onOpenLogic={(sub = 'proofs', proofId) => handleOpenLogic(sub, proofId)}
+                  onOpenPatterns={() => setActiveTab('patterns')}
+                  onOpenPlaylist={() => setActiveTab('playlist')}
+                  onOpenBackup={() => setActiveTab('settings')}
+                  onUpdateDailyGoal={(dailyGoal) => handleUpdateSettings({ dailyGoal })}
+                />
+              )}
 
-            {activeTab === 'roadmap' && (
-              <RoadmapView
-                progress={progress}
-                onOpenModule={(modId, subTab, probId) => handleOpenModule(modId, subTab, probId)}
-              />
-            )}
+              {activeTab === 'roadmap' && (
+                <RoadmapView
+                  progress={progress}
+                  onOpenModule={(modId, subTab, probId) => handleOpenModule(modId, subTab, probId)}
+                />
+              )}
 
-            {activeTab === 'module' && (
-              <ModuleWorkspace
-                module={activeModule}
-                subTab={moduleSubTab}
-                progress={progress}
-                selectedProblemId={selectedProblemId}
-                onChangeSubTab={setModuleSubTab}
-                onCompleteCheck={handleCompleteCheck}
-                onCompleteConcept={handleCompleteConcept}
-                onSelectProblem={(pid) => setSelectedProblemId(pid)}
-                onUpdateDraft={handleUpdateDraft}
-                onSolveProblem={handleSolveProblem}
-                onFailedAttempt={handleFailedAttempt}
-                onToggleManualCfSolved={handleToggleManualCfSolved}
-                onToggleWatchedVideo={handleToggleWatchedVideo}
-                onSetVideoOverride={handleSetVideoOverride}
-                onResetVideoOverride={handleResetVideoOverride}
-                onAddCustomVideo={handleAddCustomVideo}
-                onDeleteCustomVideo={handleDeleteCustomVideo}
-                onCrackLogic={handleCrackLogic}
-                onAddObservation={handleAddObservation}
-                onOpenLogicVideos={() => {
-                  setLogicSubTab('videos');
-                  setActiveTab('logic');
-                }}
-              />
-            )}
+              {activeTab === 'module' && (
+                <ModuleWorkspace
+                  module={activeModule}
+                  subTab={moduleSubTab}
+                  progress={progress}
+                  selectedProblemId={selectedProblemId}
+                  initialLessonIdx={initialLessonIdx}
+                  onChangeSubTab={setModuleSubTab}
+                  onCompleteCheck={handleCompleteCheck}
+                  onCompleteConcept={handleCompleteConcept}
+                  onSelectProblem={(pid) => setSelectedProblemId(pid)}
+                  onUpdateDraft={handleUpdateDraft}
+                  onSolveProblem={handleSolveProblem}
+                  onFailedAttempt={handleFailedAttempt}
+                  onToggleManualCfSolved={handleToggleManualCfSolved}
+                  onToggleWatchedVideo={handleToggleWatchedVideo}
+                  onSetVideoOverride={handleSetVideoOverride}
+                  onResetVideoOverride={handleResetVideoOverride}
+                  onAddCustomVideo={handleAddCustomVideo}
+                  onDeleteCustomVideo={handleDeleteCustomVideo}
+                  onCrackLogic={handleCrackLogic}
+                  onAddObservation={handleAddObservation}
+                  onOpenLogicVideos={() => handleOpenLogic('videos')}
+                />
+              )}
 
-            {activeTab === 'maths' && (
-              <MathStudioView
-                activeTierId={activeMathTierId}
-                subTab={mathSubTab}
-                progress={progress}
-                selectedProblemId={selectedMathProblemId}
-                onSelectTier={(tid) => handleOpenMath(tid, mathSubTab)}
-                onChangeSubTab={setMathSubTab}
-                onCompleteCheck={handleCompleteCheck}
-                onSelectProblem={(pid) => setSelectedMathProblemId(pid)}
-                onUpdateDraft={handleUpdateDraft}
-                onSolveProblem={handleSolveProblem}
-                onFailedAttempt={handleFailedAttempt}
-                onToggleManualCfSolved={handleToggleManualCfSolved}
-                onToggleWatchedVideo={handleToggleWatchedVideo}
-                onSetVideoOverride={handleSetVideoOverride}
-                onResetVideoOverride={handleResetVideoOverride}
-                onAddCustomVideo={handleAddCustomVideo}
-                onDeleteCustomVideo={handleDeleteCustomVideo}
-                onCrackLogic={handleCrackLogic}
-                onAddObservation={handleAddObservation}
-                onOpenLogicVideos={() => {
-                  setLogicSubTab('videos');
-                  setActiveTab('logic');
-                }}
-              />
-            )}
+              {activeTab === 'maths' && (
+                <MathStudioView
+                  activeTierId={activeMathTierId}
+                  subTab={mathSubTab}
+                  progress={progress}
+                  selectedProblemId={selectedMathProblemId}
+                  onSelectTier={(tid) => handleOpenMath(tid, mathSubTab)}
+                  onChangeSubTab={setMathSubTab}
+                  onCompleteCheck={handleCompleteCheck}
+                  onSelectProblem={(pid) => setSelectedMathProblemId(pid)}
+                  onUpdateDraft={handleUpdateDraft}
+                  onSolveProblem={handleSolveProblem}
+                  onFailedAttempt={handleFailedAttempt}
+                  onToggleManualCfSolved={handleToggleManualCfSolved}
+                  onToggleWatchedVideo={handleToggleWatchedVideo}
+                  onSetVideoOverride={handleSetVideoOverride}
+                  onResetVideoOverride={handleResetVideoOverride}
+                  onAddCustomVideo={handleAddCustomVideo}
+                  onDeleteCustomVideo={handleDeleteCustomVideo}
+                  onCrackLogic={handleCrackLogic}
+                  onAddObservation={handleAddObservation}
+                  onOpenLogicVideos={() => handleOpenLogic('videos')}
+                />
+              )}
 
-            {activeTab === 'logic' && (
-              <LogicLabView
-                subTab={logicSubTab}
-                progress={progress}
-                onChangeSubTab={setLogicSubTab}
-                onCompleteCheck={handleCompleteCheck}
-                onToggleWatchedVideo={handleToggleWatchedVideo}
-                onSetVideoOverride={handleSetVideoOverride}
-                onResetVideoOverride={handleResetVideoOverride}
-                onAddCustomVideo={handleAddCustomVideo}
-                onDeleteCustomVideo={handleDeleteCustomVideo}
-                onAddObservation={handleAddObservation}
-                onDeleteObservation={handleDeleteObservation}
-              />
-            )}
+              {activeTab === 'logic' && (
+                <LogicLabView
+                  subTab={logicSubTab}
+                  initialProofId={initialProofId}
+                  progress={progress}
+                  onChangeSubTab={setLogicSubTab}
+                  onCompleteCheck={handleCompleteCheck}
+                  onToggleWatchedVideo={handleToggleWatchedVideo}
+                  onSetVideoOverride={handleSetVideoOverride}
+                  onResetVideoOverride={handleResetVideoOverride}
+                  onAddCustomVideo={handleAddCustomVideo}
+                  onDeleteCustomVideo={handleDeleteCustomVideo}
+                  onAddObservation={handleAddObservation}
+                  onDeleteObservation={handleDeleteObservation}
+                  onOpenModule={(modId, sub = 'learn') => handleOpenModule(modId, sub)}
+                />
+              )}
 
-            {activeTab === 'playlist' && (
-              <PlaylistMapView
-                progress={progress}
-                onOpenModule={(modId) => handleOpenModule(modId, 'learn')}
-              />
-            )}
+              {activeTab === 'playlist' && (
+                <PlaylistMapView
+                  progress={progress}
+                  onOpenModule={(modId) => handleOpenModule(modId, 'learn')}
+                />
+              )}
 
-            {activeTab === 'patterns' && (
-              <PatternArenaView
-                progress={progress}
-                onRecordAnswer={handleRecordPatternAnswer}
-              />
-            )}
+              {activeTab === 'patterns' && (
+                <PatternArenaView
+                  progress={progress}
+                  onRecordAnswer={handleRecordPatternAnswer}
+                />
+              )}
 
-            {activeTab === 'codeforces' && (
-              <CodeforcesSyncView
-                cfHandle={progress.cfHandle}
-                cfSolvedIds={progress.cfSolvedIds}
-                cfManualSolvedIds={progress.cfManualSolvedIds}
-                onSaveSync={handleSaveCfSync}
-                onToggleManualSolved={handleToggleManualCfSolved}
-                onOpenModule={(modId) => handleOpenModule(modId, 'cf-ids')}
-              />
-            )}
+              {activeTab === 'codeforces' && (
+                <CodeforcesSyncView
+                  cfHandle={progress.cfHandle}
+                  cfSolvedIds={progress.cfSolvedIds}
+                  cfManualSolvedIds={progress.cfManualSolvedIds}
+                  onSaveSync={handleSaveCfSync}
+                  onToggleManualSolved={handleToggleManualCfSolved}
+                  onOpenModule={(modId) => handleOpenModule(modId, 'cf-ids')}
+                />
+              )}
 
-            {activeTab === 'settings' && (
-              <SettingsView
-                progress={progress}
-                onUpdateSettings={handleUpdateSettings}
-                onProgressReplaced={handleProgressReplaced}
-                onResetProgress={handleResetProgress}
-              />
-            )}
+              {activeTab === 'settings' && (
+                <SettingsView
+                  progress={progress}
+                  onUpdateSettings={handleUpdateSettings}
+                  onProgressReplaced={handleProgressReplaced}
+                  onResetProgress={handleResetProgress}
+                />
+              )}
+            </Suspense>
           </div>
         )}
       </main>
+
+      {searchOpen && (
+        <Suspense fallback={null}>
+          <GlobalSearchModal
+            isOpen={searchOpen}
+            onClose={() => setSearchOpen(false)}
+            onOpenModule={handleOpenModule}
+            onOpenMath={(tierId, sub = 'teach', probId) => handleOpenMath(tierId, sub, probId)}
+            onOpenLogic={(sub, proofId) => handleOpenLogic(sub, proofId)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

@@ -19,6 +19,13 @@ export interface PrerequisiteCard {
   example: string;
 }
 
+export interface TopicMasteryItem {
+  pattern: string;
+  triggerSignal: string;
+  complexity: string;
+  keyPitfall: string;
+}
+
 export interface MentalModelCard {
   id: string;
   title: string;
@@ -128,6 +135,7 @@ export interface ModuleDefinition {
   cfRange: string;
   unlocksCpTemplate?: boolean;
   prerequisites?: PrerequisiteCard[];
+  masteryMap?: TopicMasteryItem[];
   visualizer: {
     type: VisualizerType;
     preset: string;
@@ -210,6 +218,7 @@ export interface UserProgress {
     geminiApiKey: string;
     cpTemplateUnlocked: boolean;
     preferCpTemplate: boolean;
+    dailyGoal?: number;
   };
 }
 
@@ -253,6 +262,8 @@ export interface ObservationEntry {
   createdAt: string;
 }
 
+export type VideoRatingTier = '800-1000' | '1100-1300' | '1400-1600' | '1700-1900';
+
 export interface VideoItem {
   id: string;
   scopeId: string;
@@ -264,6 +275,10 @@ export interface VideoItem {
   language: 'EN' | 'HI' | 'Custom';
   youtubeId: string;
   startSec?: number;
+  ratingTier?: VideoRatingTier;
+  ratingTag?: string;
+  relatedModuleId?: string;
+  relatedProofId?: string;
   note?: string;
 }
 

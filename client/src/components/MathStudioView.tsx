@@ -325,15 +325,15 @@ export const MathStudioView: React.FC<Props> = ({
                   : 'bg-slate-900/70 border-slate-800 hover:border-slate-600'
               }`}
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className={`font-mono text-sm font-bold ${style.text}`}>
+              <div className="flex items-center justify-between gap-1.5">
+                <span className={`font-mono text-sm font-bold whitespace-nowrap ${style.text}`}>
                   CF {t.ratingRange}
                 </span>
-                <span className={`text-[10px] px-2 py-0.5 rounded border ${style.badge}`}>
+                <span className={`text-[10px] px-2 py-0.5 rounded border whitespace-nowrap ${style.badge}`}>
                   {t.rankLabel}
                 </span>
               </div>
-              <div className="text-xs font-semibold text-white line-clamp-2">{t.title}</div>
+              <div className="text-xs font-semibold text-white leading-snug">{t.title}</div>
               <div className="flex items-center justify-between text-[11px] font-mono text-slate-400 pt-1">
                 <span>Drills {tSolvedDrills}/{t.drills.length}</span>
                 <span>C++ {tSolvedProbs}/{tProbs.length}</span>
@@ -354,69 +354,71 @@ export const MathStudioView: React.FC<Props> = ({
               </span>
             </div>
             <h3 className="text-lg font-bold text-white mt-1.5">{tier.title}</h3>
-            <p className="text-xs text-slate-400 mt-0.5">{tier.subtitle}</p>
+            <p className="text-xs text-slate-400 mt-0.5">
+              <RichText text={tier.subtitle} />
+            </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
           <button
             onClick={() => onChangeSubTab('videos')}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold border transition ${
+            className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold border transition whitespace-nowrap ${
               subTab === 'videos'
                 ? 'bg-rose-500 text-slate-950 border-rose-400'
                 : 'bg-slate-950 border-slate-800 text-slate-300 hover:text-white'
             }`}
           >
-            <PlayCircle className="w-3.5 h-3.5" />
-            0. Watch Videos ({tierWatchedCount}/{tierVideoIds.length})
+            <PlayCircle className="w-3.5 h-3.5 shrink-0" />
+            <span>0. Videos ({tierWatchedCount}/{tierVideoIds.length})</span>
           </button>
 
           <button
             onClick={() => onChangeSubTab('teach')}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold border transition ${
+            className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold border transition whitespace-nowrap ${
               subTab === 'teach'
                 ? 'bg-cyan-500 text-slate-950 border-cyan-400'
                 : 'bg-slate-950 border-slate-800 text-slate-300 hover:text-white'
             }`}
           >
-            <BookOpen className="w-3.5 h-3.5" />
-            1. Teach & Dissect ({tier.lessons.length})
+            <BookOpen className="w-3.5 h-3.5 shrink-0" />
+            <span>1. Teach ({tier.lessons.length})</span>
           </button>
 
           <button
             onClick={() => onChangeSubTab('drills')}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold border transition ${
+            className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold border transition whitespace-nowrap ${
               subTab === 'drills'
                 ? 'bg-indigo-400 text-slate-950 border-indigo-300'
                 : 'bg-slate-950 border-slate-800 text-slate-300 hover:text-white'
             }`}
           >
-            <HelpCircle className="w-3.5 h-3.5" />
-            2. Quick Math Drills ({tierDrillsSolved}/{tier.drills.length})
+            <HelpCircle className="w-3.5 h-3.5 shrink-0" />
+            <span>2. Drills ({tierDrillsSolved}/{tier.drills.length})</span>
           </button>
 
           <button
             onClick={() => onChangeSubTab('practice')}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold border transition ${
+            className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold border transition whitespace-nowrap ${
               subTab === 'practice'
                 ? 'bg-emerald-500 text-slate-950 border-emerald-400'
                 : 'bg-slate-950 border-slate-800 text-slate-300 hover:text-white'
             }`}
           >
-            <Code2 className="w-3.5 h-3.5" />
-            3. C++ Practice ({tierPracticeSolved}/{problems.length})
+            <Code2 className="w-3.5 h-3.5 shrink-0" />
+            <span>3. Practice ({tierPracticeSolved}/{problems.length})</span>
           </button>
 
           <button
             onClick={() => onChangeSubTab('cf-ids')}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold border transition ${
+            className={`col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold border transition whitespace-nowrap ${
               subTab === 'cf-ids'
                 ? 'bg-amber-400 text-slate-950 border-amber-300'
                 : 'bg-slate-950 border-slate-800 text-slate-300 hover:text-white'
             }`}
           >
-            <EyeOff className="w-3.5 h-3.5" />
-            4. Codeforces IDs ({tier.cfProblemIds.length}, No Hints)
+            <EyeOff className="w-3.5 h-3.5 shrink-0" />
+            <span>4. CF IDs ({tier.cfProblemIds.length}, No Hints)</span>
           </button>
         </div>
       </div>
@@ -498,21 +500,21 @@ export const MathStudioView: React.FC<Props> = ({
               <button
                 key={l.id}
                 onClick={() => setLessonIdx(i)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium border ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium border text-left ${
                   safeLessonIdx === i
                     ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200'
                     : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
                 }`}
               >
-                {i + 1}. {l.title}
+                {i + 1}. <RichText text={l.title} />
               </button>
             ))}
           </div>
 
           {/* Active Lesson Card */}
-          <div className="rounded-2xl bg-slate-900/75 border border-slate-800 p-5 space-y-5">
+          <div className="rounded-2xl bg-slate-900/75 border border-slate-800 p-5 space-y-5 min-w-0">
             <h4 className="text-lg font-bold text-white">
-              Lesson {safeLessonIdx + 1} of {tier.lessons.length}: {lesson.title}
+              Lesson {safeLessonIdx + 1} of {tier.lessons.length}: <RichText text={lesson.title} />
             </h4>
 
             {lesson.plainEnglishWhy && (
@@ -732,7 +734,7 @@ export const MathStudioView: React.FC<Props> = ({
               </span>
             </div>
 
-            <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
               {problems.map((p) => {
                 const isSelected = p.id === activeProblem.id;
                 const isSolved = Boolean(progress.solvedLabs[p.id]);
@@ -740,7 +742,7 @@ export const MathStudioView: React.FC<Props> = ({
                   <button
                     key={p.id}
                     onClick={() => onSelectProblem(p.id)}
-                    className={`text-left px-3 py-2 rounded-lg border text-xs transition-all ${
+                    className={`text-left px-3 py-2 rounded-lg border text-xs transition-all min-w-0 ${
                       isSelected
                         ? 'bg-emerald-500/20 border-emerald-400 text-white'
                         : isSolved
@@ -806,26 +808,26 @@ export const MathStudioView: React.FC<Props> = ({
           )}
 
           {/* Statement, I/O & Examples */}
-          <div className="rounded-xl bg-slate-900/70 border border-slate-800 p-4 space-y-3">
-            <p className="text-sm text-slate-200 leading-relaxed whitespace-pre-line">
+          <div className="rounded-xl bg-slate-900/70 border border-slate-800 p-4 space-y-3 min-w-0">
+            <p className="text-sm text-slate-200 leading-relaxed whitespace-pre-line break-words">
               <RichText text={activeProblem.statement} />
             </p>
             <div className="grid md:grid-cols-3 gap-3 text-xs pt-1">
-              <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
+              <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-800 min-w-0 break-words">
                 <div className="text-slate-500 font-semibold mb-1">Input</div>
                 <div className="text-slate-300">
                   <RichText text={activeProblem.inputFormat} />
                 </div>
               </div>
-              <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
+              <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-800 min-w-0 break-words">
                 <div className="text-slate-500 font-semibold mb-1">Output</div>
                 <div className="text-slate-300">
                   <RichText text={activeProblem.outputFormat} />
                 </div>
               </div>
-              <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
+              <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-800 min-w-0 break-words">
                 <div className="text-slate-500 font-semibold mb-1">Constraints</div>
-                <div className="font-mono text-cyan-300">{activeProblem.constraintsText}</div>
+                <div className="font-mono text-cyan-300 break-words">{activeProblem.constraintsText}</div>
               </div>
             </div>
 

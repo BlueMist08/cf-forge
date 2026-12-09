@@ -102,7 +102,7 @@ export const CodeDissector: React.FC<Props> = ({ lessonId, codeLines, fallbackCo
       ) : (
         <div className="grid lg:grid-cols-12 gap-3 items-stretch">
           {/* Left: Clickable Code Lines */}
-          <div className="lg:col-span-6 rounded-xl bg-slate-950 border border-slate-800 p-2 font-mono text-xs overflow-x-auto">
+          <div className="lg:col-span-6 min-w-0 rounded-xl bg-slate-950 border border-slate-800 p-2 font-mono text-xs overflow-x-auto">
             {lines.map((line, i) => {
               const isActive = i === activeIdx;
               return (
@@ -127,7 +127,7 @@ export const CodeDissector: React.FC<Props> = ({ lessonId, codeLines, fallbackCo
           </div>
 
           {/* Right: Plain English Explanation */}
-          <div className="lg:col-span-6 rounded-xl bg-slate-950 border border-cyan-500/30 p-4 flex flex-col justify-between space-y-4">
+          <div className="lg:col-span-6 min-w-0 rounded-xl bg-slate-950 border border-cyan-500/30 p-4 flex flex-col justify-between space-y-4">
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-mono font-bold text-cyan-300">

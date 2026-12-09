@@ -2,7 +2,7 @@ import { PlaylistLectureEntry } from './types';
 
 export const PLAYLIST_MAP: PlaylistLectureEntry[] = [
   {
-    lectureRange: 'L1 – L3',
+    lectureRange: 'L1 – L4',
     phase: 'Phase 1: C++ Basics & Fundamentals',
     title: 'Flowcharts, Pseudocode & First C++ Program',
     topics: ['Flowcharts', 'Data types & memory', 'Operators', 'cin / cout', 'Conditionals'],

@@ -4,6 +4,7 @@ import {
   ArrowRight,
   Check,
   ExternalLink,
+  Lightbulb,
   Link2,
   PlayCircle,
   Plus,
@@ -17,12 +18,20 @@ import {
   youtubeEmbedUrl,
   youtubeWatchUrl,
 } from '../data/videos';
-import { CustomVideoEntry, UserProgress, VideoOverride } from '../data/types';
+import {
+  CustomVideoEntry,
+  UserProgress,
+  VideoOverride,
+  VideoRatingTier,
+} from '../data/types';
+import { RichText } from './RichText';
 
 interface Props {
   scopeId: string;
   scopeTitle: string;
   progress: UserProgress;
+  activeRatingTier?: 'All' | VideoRatingTier;
+  activeRatingLabel?: string;
   onToggleWatched: (videoId: string) => void;
   onSetOverride: (videoId: string, override: VideoOverride) => void;
   onResetOverride: (videoId: string) => void;
@@ -31,6 +40,8 @@ interface Props {
   onContinueToLearn: () => void;
   continueLabel?: string;
   onOpenLogicVideos?: () => void;
+  onOpenRelatedModule?: (moduleId: string) => void;
+  onOpenRelatedProof?: (proofId: string) => void;
 }
 
 interface MergedVideoItem {
@@ -43,14 +54,36 @@ interface MergedVideoItem {
   language: 'EN' | 'HI' | 'Custom';
   youtubeId: string;
   startSec?: number;
+  ratingTier?: VideoRatingTier;
+  ratingTag?: string;
+  relatedModuleId?: string;
+  relatedProofId?: string;
+  note?: string;
   isCustom: boolean;
   isOverridden: boolean;
+}
+
+function getRatingBadgeClasses(tier?: VideoRatingTier): string {
+  switch (tier) {
+    case '800-1000':
+      return 'bg-emerald-500/20 border-emerald-500/35 text-emerald-300';
+    case '1100-1300':
+      return 'bg-cyan-500/20 border-cyan-500/35 text-cyan-300';
+    case '1400-1600':
+      return 'bg-violet-500/20 border-violet-500/35 text-violet-300';
+    case '1700-1900':
+      return 'bg-amber-500/20 border-amber-500/35 text-amber-300';
+    default:
+      return 'bg-slate-800 border-slate-700 text-slate-300';
+  }
 }
 
 export const VideoPlaylistPanel: React.FC<Props> = ({
   scopeId,
   scopeTitle,
   progress,
+  activeRatingTier = 'All',
+  activeRatingLabel,
   onToggleWatched,
   onSetOverride,
   onResetOverride,
@@ -59,6 +92,8 @@ export const VideoPlaylistPanel: React.FC<Props> = ({
   onContinueToLearn,
   continueLabel = 'Go to 1. Learn & Explain',
   onOpenLogicVideos,
+  onOpenRelatedModule,
+  onOpenRelatedProof,
 }) => {
   const videos: MergedVideoItem[] = useMemo(() => {
     const curated = getCuratedVideosForScope(scopeId).map((v) => {
@@ -73,6 +108,11 @@ export const VideoPlaylistPanel: React.FC<Props> = ({
         language: v.language,
         youtubeId: ov ? ov.youtubeId : v.youtubeId,
         startSec: ov ? ov.startSec : v.startSec,
+        ratingTier: v.ratingTier,
+        ratingTag: v.ratingTag,
+        relatedModuleId: v.relatedModuleId,
+        relatedProofId: v.relatedProofId,
+        note: v.note,
         isCustom: false,
         isOverridden: Boolean(ov),
       };
@@ -92,8 +132,12 @@ export const VideoPlaylistPanel: React.FC<Props> = ({
       isOverridden: false,
     }));
 
-    return [...curated, ...customs];
-  }, [scopeId, progress.videoOverrides, progress.customVideos]);
+    const merged: MergedVideoItem[] = [...curated, ...customs];
+    if (activeRatingTier && activeRatingTier !== 'All') {
+      return merged.filter((v) => v.isCustom || v.ratingTier === activeRatingTier);
+    }
+    return merged;
+  }, [scopeId, progress.videoOverrides, progress.customVideos, activeRatingTier]);
 
   const [selectedVideoId, setSelectedVideoId] = useState<string>('');
   const [showAddForm, setShowAddForm] = useState(false);
@@ -114,6 +158,13 @@ export const VideoPlaylistPanel: React.FC<Props> = ({
     setAddError(null);
     setSwapError(null);
   }, [scopeId]);
+
+  useEffect(() => {
+    if (videos.length > 0 && !videos.some((v) => v.id === selectedVideoId)) {
+      setSelectedVideoId(videos[0].id);
+      setShowSwapForm(false);
+    }
+  }, [activeRatingTier, videos, selectedVideoId]);
 
   const activeIdx = Math.max(
     0,
@@ -208,7 +259,7 @@ export const VideoPlaylistPanel: React.FC<Props> = ({
 
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-mono px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-emerald-300">
-            {watchedCount} / {videos.length} Watched
+            {watchedCount} / {videos.length} Watched{activeRatingLabel ? ` • ${activeRatingLabel}` : ''}
           </span>
 
           <button
@@ -315,7 +366,7 @@ export const VideoPlaylistPanel: React.FC<Props> = ({
       ) : (
         <div className="grid lg:grid-cols-12 gap-5 items-start">
           {/* Left 7 Cols: Embedded Player + Controls */}
-          <div className="lg:col-span-7 space-y-3">
+          <div className="lg:col-span-7 min-w-0 space-y-3">
             <div className="rounded-2xl overflow-hidden bg-black border border-slate-800 aspect-video shadow-lg">
               <iframe
                 key={`${activeVideo.id}-${activeVideo.youtubeId}-${activeVideo.startSec ?? 0}`}
@@ -332,6 +383,15 @@ export const VideoPlaylistPanel: React.FC<Props> = ({
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+                    {activeVideo.ratingTag && (
+                      <span
+                        className={`px-2 py-0.5 rounded border font-semibold ${getRatingBadgeClasses(
+                          activeVideo.ratingTier
+                        )}`}
+                      >
+                        {activeVideo.ratingTag}
+                      </span>
+                    )}
                     <span className="px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/30 text-cyan-300">
                       #{activeIdx + 1} • {activeVideo.topic}
                     </span>
@@ -342,6 +402,39 @@ export const VideoPlaylistPanel: React.FC<Props> = ({
                     </span>
                   </div>
                   <h4 className="text-base font-bold text-white mt-1.5">{activeVideo.title}</h4>
+                  {activeVideo.note && (
+                    <div className="mt-3 rounded-xl bg-indigo-950/35 border border-indigo-500/30 p-3 space-y-2">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-indigo-300 flex items-center gap-1.5">
+                        <Lightbulb className="w-3.5 h-3.5" />
+                        Core Intuition Taught
+                      </div>
+                      <p className="text-xs text-slate-200 leading-relaxed">
+                        <RichText text={activeVideo.note} />
+                      </p>
+                      {(activeVideo.relatedModuleId || activeVideo.relatedProofId) && (
+                        <div className="flex flex-wrap items-center gap-2 pt-1">
+                          {activeVideo.relatedProofId && onOpenRelatedProof && (
+                            <button
+                              type="button"
+                              onClick={() => onOpenRelatedProof(activeVideo.relatedProofId!)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-[11px] font-semibold text-indigo-200"
+                            >
+                              Read Matching Proof Card →
+                            </button>
+                          )}
+                          {activeVideo.relatedModuleId && onOpenRelatedModule && (
+                            <button
+                              type="button"
+                              onClick={() => onOpenRelatedModule(activeVideo.relatedModuleId!)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-[11px] font-semibold text-emerald-200"
+                            >
+                              Practice Related Module →
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -480,7 +573,7 @@ export const VideoPlaylistPanel: React.FC<Props> = ({
           {/* Right 5 Cols: Ordered Video Queue */}
           <div className="lg:col-span-5 rounded-2xl bg-slate-900/75 border border-slate-800 p-3 space-y-2">
             <div className="text-xs font-bold uppercase tracking-wider text-slate-400 px-1 pb-1">
-              In-Order Playlist ({videos.length} Videos)
+              {activeRatingLabel ? `${activeRatingLabel} Playlist` : 'In-Order Playlist'} ({videos.length} Videos)
             </div>
             <div className="space-y-2 max-h-[540px] overflow-y-auto pr-1">
               {videos.map((v, idx) => {
@@ -520,6 +613,15 @@ export const VideoPlaylistPanel: React.FC<Props> = ({
                     >
                       <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
                         <span className="text-cyan-300 font-bold">#{idx + 1}</span>
+                        {v.ratingTag && (
+                          <span
+                            className={`px-1.5 py-0.5 rounded border font-semibold ${getRatingBadgeClasses(
+                              v.ratingTier
+                            )}`}
+                          >
+                            {v.ratingTag}
+                          </span>
+                        )}
                         <span className="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200 truncate max-w-[180px]">
                           {v.topic}
                         </span>
@@ -535,6 +637,11 @@ export const VideoPlaylistPanel: React.FC<Props> = ({
                       <div className="text-xs font-semibold text-white leading-snug line-clamp-2">
                         {v.title}
                       </div>
+                      {v.note && (
+                        <p className="text-[11px] text-slate-300/85 leading-snug line-clamp-2">
+                          <RichText text={v.note} />
+                        </p>
+                      )}
                       <div className="text-[11px] text-slate-400">
                         {v.channel} • {v.duration}
                       </div>

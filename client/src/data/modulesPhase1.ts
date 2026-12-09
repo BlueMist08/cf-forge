@@ -1767,10 +1767,12 @@ for (int p = 2; 1LL * p * p <= n; p++) {
         analogy: '`gcd(a, b)` replaces `(a, b)` with `(b, a % b)` repeatedly—like shrinking two wooden sticks by chopping the larger by the smaller until one hits 0.',
         summary: 'In C++17/20 `<numeric>`, `std::gcd(a, b)` is built-in (`O(log min(a, b))`). To compute LCM safely without overflow, divide BEFORE multiplying: `(a / gcd(a, b)) * b`.',
         codeSnippet: `long long g = std::gcd(a, b);
-long long l = (a / g) * b;`,
+long long l = (a / g) * b;
+cout << g << " " << l << "\\n";`,
         codeLines: [
           { code: 'long long g = std::gcd(a, b);', meaning: 'Built-in C++20 Euclid algorithm finding the largest integer that divides both `a` and `b`.', state: 'If a=12, b=18: g = 6' },
           { code: 'long long l = (a / g) * b;', meaning: 'Divides `a` by `g` FIRST so the intermediate number stays small and does not overflow before multiplying by `b`!', state: '(12 / 6) * 18 = 36' },
+          { code: 'cout << g << " " << l << "\\n";', meaning: 'Prints both GCD and overflow-safe LCM together.' },
         ],
         commonMistake: 'Writing `(a * b) / gcd(a, b)`—`a * b` can overflow `long long` when `a, b ~ 10^12` even if the final LCM fits!',
         keyTakeaway: 'Always divide first: `(a / gcd(a, b)) * b`.',

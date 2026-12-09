@@ -268,7 +268,7 @@ export const MATH_TIERS_UPPER: MathTierDefinition[] = [
     id: 'math-1700-1900',
     order: 3,
     ratingRange: '1700 – 1900+',
-    rankLabel: 'Expert → Candidate Master',
+    rankLabel: 'Expert → CM',
     accent: 'amber',
     title: "Advanced CF Math: Euler's Totient, Matrix Expo, Expected Value & Nim Games",
     subtitle:

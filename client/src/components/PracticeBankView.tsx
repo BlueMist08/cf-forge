@@ -121,7 +121,7 @@ export const PracticeBankView: React.FC<Props> = ({
           </span>
         </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
           {problems.map((p) => {
             const isSelected = p.id === activeProblem.id;
             const isSolved = Boolean(progress.solvedLabs[p.id]);
@@ -130,7 +130,7 @@ export const PracticeBankView: React.FC<Props> = ({
               <button
                 key={p.id}
                 onClick={() => onSelectProblem(p.id)}
-                className={`text-left p-2.5 rounded-xl border transition-all flex flex-col justify-between gap-1.5 ${
+                className={`text-left p-2.5 rounded-xl border transition-all flex flex-col justify-between gap-1.5 min-w-0 ${
                   isSelected
                     ? 'bg-cyan-500/20 border-cyan-400 text-white'
                     : isSolved
@@ -201,31 +201,31 @@ export const PracticeBankView: React.FC<Props> = ({
       )}
 
       {/* Statement, I/O & Examples */}
-      <div className="rounded-xl bg-slate-900/70 border border-slate-800 p-4 space-y-3">
-        <p className="text-sm text-slate-200 leading-relaxed whitespace-pre-line">
+      <div className="rounded-xl bg-slate-900/70 border border-slate-800 p-4 space-y-3 min-w-0">
+        <p className="text-sm text-slate-200 leading-relaxed whitespace-pre-line break-words">
           <RichText text={activeProblem.statement} />
         </p>
         <div className="grid md:grid-cols-3 gap-3 text-xs pt-1">
-          <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
+          <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-800 min-w-0 break-words">
             <div className="text-slate-500 font-semibold mb-1">Input</div>
             <div className="text-slate-300">
               <RichText text={activeProblem.inputFormat} />
             </div>
           </div>
-          <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
+          <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-800 min-w-0 break-words">
             <div className="text-slate-500 font-semibold mb-1">Output</div>
             <div className="text-slate-300">
               <RichText text={activeProblem.outputFormat} />
             </div>
           </div>
-          <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
+          <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-800 min-w-0 break-words">
             <div className="text-slate-500 font-semibold mb-1">Constraints</div>
-            <div className="font-mono text-cyan-300">{activeProblem.constraintsText}</div>
+            <div className="font-mono text-cyan-300 break-words">{activeProblem.constraintsText}</div>
           </div>
         </div>
         <div className="grid md:grid-cols-2 gap-3 pt-1">
           {activeProblem.examples.map((ex, i) => (
-            <div key={i} className="p-2.5 rounded-lg bg-slate-950 border border-slate-800 font-mono text-xs space-y-1">
+            <div key={i} className="p-2.5 rounded-lg bg-slate-950 border border-slate-800 font-mono text-xs space-y-1 min-w-0 overflow-x-auto">
               <div className="text-slate-500">Example {i + 1}</div>
               <div className="text-slate-300">
                 <span className="text-slate-500">In: </span>

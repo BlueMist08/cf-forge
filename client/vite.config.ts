@@ -17,5 +17,18 @@ export default defineConfig({
   build: {
     outDir: path.resolve(__dirname, '../dist/client'),
     emptyOutDir: true,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'vendor-react': ['react', 'react-dom'],
+          'vendor-codemirror': [
+            '@uiw/react-codemirror',
+            '@codemirror/lang-cpp',
+            '@codemirror/theme-one-dark',
+          ],
+          'vendor-icons': ['lucide-react'],
+        },
+      },
+    },
   },
 });

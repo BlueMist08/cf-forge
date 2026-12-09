@@ -5,8 +5,11 @@ import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Eye,
   HelpCircle,
+  Layers,
   Lightbulb,
   Play,
   Sparkles,
@@ -22,6 +25,7 @@ import { runJudge } from '../api';
 
 interface Props {
   module: ModuleDefinition;
+  initialLessonIdx?: number;
   completedConcepts: string[];
   completedChecks: string[];
   onCompleteCheck: (checkId: string) => void;
@@ -31,6 +35,7 @@ interface Props {
 
 export const ConceptStudio: React.FC<Props> = ({
   module,
+  initialLessonIdx,
   completedConcepts,
   completedChecks,
   onCompleteCheck,
@@ -38,7 +43,8 @@ export const ConceptStudio: React.FC<Props> = ({
   onStartPractice,
 }) => {
   const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [lessonIdx, setLessonIdx] = useState(0);
+  const [lessonIdx, setLessonIdx] = useState(initialLessonIdx ?? 0);
+  const [showMasteryMap, setShowMasteryMap] = useState(true);
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>({});
   const [revealedHints, setRevealedHints] = useState<Record<string, boolean>>({});
   const [miniCodes, setMiniCodes] = useState<Record<string, string>>({});
@@ -47,8 +53,8 @@ export const ConceptStudio: React.FC<Props> = ({
 
   useEffect(() => {
     setStep(1);
-    setLessonIdx(0);
-  }, [module.id]);
+    setLessonIdx(initialLessonIdx ?? 0);
+  }, [module.id, initialLessonIdx]);
 
   const conceptDone = completedConcepts.includes(module.id);
   const passedCount = module.microChecks.filter((c) => completedChecks.includes(c.id)).length;
@@ -124,7 +130,9 @@ export const ConceptStudio: React.FC<Props> = ({
           <div className="text-[11px] font-mono text-cyan-400 flex items-center gap-1.5">
             <BookOpen className="w-3.5 h-3.5" /> STEP 1
           </div>
-          <div className="text-xs font-bold mt-0.5">Learn Code Line-by-Line ({lessons.length} lessons)</div>
+          <div className="text-xs font-bold mt-0.5">
+            Learn Code Line-by-Line ({lessons.length} {lessons.length === 1 ? 'lesson' : 'lessons'})
+          </div>
         </button>
 
         <button
@@ -170,22 +178,79 @@ export const ConceptStudio: React.FC<Props> = ({
                 </div>
                 <span className="text-[11px] text-amber-200/70">Zero prior guesswork</span>
               </div>
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              <div
+                className={
+                  module.prerequisites.length === 4
+                    ? 'grid md:grid-cols-2 gap-2.5'
+                    : 'grid md:grid-cols-2 lg:grid-cols-3 gap-2.5'
+                }
+              >
                 {module.prerequisites.map((pre, i) => (
                   <div
                     key={i}
-                    className="rounded-xl bg-slate-950/80 border border-slate-800 p-3 space-y-1.5"
+                    className="rounded-xl bg-slate-950/80 border border-slate-800 p-3 space-y-1.5 min-w-0"
                   >
-                    <div className="font-mono text-xs font-bold text-cyan-300">{pre.symbol}</div>
+                    <div className="font-mono text-xs font-bold text-cyan-300 break-words">{pre.symbol}</div>
                     <p className="text-xs text-slate-200 leading-relaxed">
                       <RichText text={pre.meaning} />
                     </p>
-                    <div className="rounded bg-slate-900/90 border border-slate-800/80 px-2 py-1 font-mono text-[11px] text-emerald-300 whitespace-pre-wrap">
+                    <div className="rounded bg-slate-900/90 border border-slate-800/80 px-2 py-1 font-mono text-[11px] text-emerald-300 whitespace-pre-wrap overflow-x-auto">
                       {pre.example}
                     </div>
                   </div>
                 ))}
               </div>
+            </div>
+          )}
+
+          {/* Complete Topic Coverage Map (Zero-Surprises Reference for Deeper Modules) */}
+          {safeLessonIdx === 0 && module.masteryMap && module.masteryMap.length > 0 && (
+            <div className="rounded-2xl bg-indigo-950/20 border border-indigo-500/30 p-4 space-y-3">
+              <button
+                type="button"
+                onClick={() => setShowMasteryMap((v) => !v)}
+                className="w-full flex items-center justify-between gap-2 text-left"
+              >
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-300">
+                  <Layers className="w-4 h-4 text-indigo-400 shrink-0" />
+                  <span>
+                    Complete Topic Coverage Map ({module.masteryMap.length} Core Patterns — Zero Surprises)
+                  </span>
+                </div>
+                {showMasteryMap ? (
+                  <ChevronUp className="w-4 h-4 text-indigo-300 shrink-0" />
+                ) : (
+                  <ChevronDown className="w-4 h-4 text-indigo-300 shrink-0" />
+                )}
+              </button>
+
+              {showMasteryMap && (
+                <div className="grid md:grid-cols-2 gap-2.5">
+                  {module.masteryMap.map((item, idx) => (
+                    <div
+                      key={idx}
+                      className="rounded-xl bg-slate-950/85 border border-slate-800 p-3 space-y-1.5 text-xs min-w-0"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-bold text-white">
+                          <RichText text={item.pattern} />
+                        </span>
+                        <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/20 border border-indigo-500/30 text-indigo-200">
+                          {item.complexity}
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-slate-300 leading-relaxed">
+                        <span className="text-cyan-300 font-semibold">Signal: </span>
+                        <RichText text={item.triggerSignal} />
+                      </div>
+                      <div className="text-[11px] text-amber-200/90 leading-relaxed">
+                        <span className="text-amber-400 font-semibold">Trap: </span>
+                        <RichText text={item.keyPitfall} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
@@ -197,22 +262,22 @@ export const ConceptStudio: React.FC<Props> = ({
                 <button
                   key={l.id}
                   onClick={() => setLessonIdx(i)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium border ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium border text-left ${
                     safeLessonIdx === i
                       ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200'
                       : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
                   }`}
                 >
-                  {i + 1}. {l.title}
+                  {i + 1}. <RichText text={l.title} />
                 </button>
               ))}
             </div>
           )}
 
-          <div className="rounded-2xl bg-slate-900/70 border border-slate-800 p-5 space-y-5">
+          <div className="rounded-2xl bg-slate-900/70 border border-slate-800 p-4 sm:p-5 space-y-5 min-w-0">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-lg font-bold text-white">
-                Lesson {safeLessonIdx + 1} of {lessons.length}: {lesson.title}
+                Lesson {safeLessonIdx + 1} of {lessons.length}: <RichText text={lesson.title} />
               </h3>
             </div>
 

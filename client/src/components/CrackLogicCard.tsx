@@ -190,7 +190,7 @@ export const CrackLogicCard: React.FC<Props> = ({
               value={obsText}
               onChange={(e) => setObsText(e.target.value)}
               placeholder={`e.g. "I missed that sorting doesn't break the answer on ${problem.title}"`}
-              className="flex-1 min-w-[220px] bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-500"
+              className="flex-1 min-w-0 sm:min-w-[220px] bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-500"
             />
             <button
               type="submit"
@@ -231,7 +231,7 @@ export const CrackLogicCard: React.FC<Props> = ({
             return (
               <div
                 key={sIdx}
-                className={`rounded-xl border p-3 space-y-2 ${
+                className={`rounded-xl border p-3 space-y-2 min-w-0 ${
                   isRight
                     ? 'bg-emerald-950/20 border-emerald-500/35'
                     : 'bg-slate-950/85 border-slate-800'
@@ -266,7 +266,7 @@ export const CrackLogicCard: React.FC<Props> = ({
                         key={oIdx}
                         type="button"
                         onClick={() => handlePickOption(sIdx, oIdx)}
-                        className={`w-full text-left px-2.5 py-1.5 rounded-lg border text-[11px] leading-snug transition ${cls}`}
+                        className={`w-full text-left px-2.5 py-1.5 rounded-lg border text-[11px] leading-snug transition break-words whitespace-normal ${cls}`}
                       >
                         <RichText text={opt} />
                       </button>
@@ -320,7 +320,9 @@ export const CrackLogicCard: React.FC<Props> = ({
                   >
                     <Check className="w-3 h-3" />
                   </span>
-                  <span>{label}</span>
+                  <span>
+                    <RichText text={label} />
+                  </span>
                 </button>
               );
             })}

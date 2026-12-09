@@ -6,6 +6,7 @@ import { getModuleCfIds } from '../../data/cfProblemIds';
 import { getCuratedVideosForScope } from '../../data/videos';
 import { ModuleDefinition, UserProgress } from '../../data/types';
 import { ModuleSubTab } from '../ModuleWorkspace';
+import { RichText } from '../RichText';
 
 interface Props {
   progress: UserProgress;
@@ -51,12 +52,18 @@ export const RoadmapView: React.FC<Props> = ({ progress, onOpenModule }) => {
                     <span>CF {m.cfRange}</span>
                   </div>
                   <h4 className="text-base font-bold text-white mt-1.5">{m.title}</h4>
-                  <p className="text-xs text-slate-400 mt-0.5">{m.subtitle}</p>
+                  <p className="text-xs text-slate-400 mt-0.5">
+                    <RichText text={m.subtitle} />
+                  </p>
                 </div>
                 {conceptDone && <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />}
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono text-slate-300">
+              <div className="flex flex-wrap items-center gap-2.5 text-[11px] font-mono text-slate-300">
+                <span>
+                  Lessons: <strong className="text-cyan-300">{m.mentalModels.length}</strong>
+                </span>
+                <span>•</span>
                 <span>
                   Practice: <strong className="text-emerald-300">{solvedCount}/{problems.length}</strong>
                 </span>
@@ -66,33 +73,33 @@ export const RoadmapView: React.FC<Props> = ({ progress, onOpenModule }) => {
                 </span>
               </div>
 
-              <div className="flex flex-wrap gap-2 pt-1">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
                 <button
                   onClick={() => onOpenModule(m.id, 'videos')}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-200 text-xs font-semibold"
+                  className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-200 text-xs font-semibold whitespace-nowrap"
                 >
-                  <PlayCircle className="w-3.5 h-3.5" />
+                  <PlayCircle className="w-3.5 h-3.5 shrink-0" />
                   {totalVideos > 0 ? `Watch (${totalVideos})` : 'Videos'}
                 </button>
                 <button
                   onClick={() => onOpenModule(m.id, 'learn')}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-200 text-xs font-semibold"
+                  className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-200 text-xs font-semibold whitespace-nowrap"
                 >
-                  <BookOpen className="w-3.5 h-3.5" />
-                  Learn & Explain
+                  <BookOpen className="w-3.5 h-3.5 shrink-0" />
+                  Learn ({m.mentalModels.length})
                 </button>
                 <button
                   onClick={() => onOpenModule(m.id, 'practice')}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-200 text-xs font-semibold"
+                  className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-200 text-xs font-semibold whitespace-nowrap"
                 >
-                  <Code2 className="w-3.5 h-3.5" />
+                  <Code2 className="w-3.5 h-3.5 shrink-0" />
                   Practice ({problems.length})
                 </button>
                 <button
                   onClick={() => onOpenModule(m.id, 'cf-ids')}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-200 text-xs font-semibold"
+                  className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-200 text-xs font-semibold whitespace-nowrap"
                 >
-                  <EyeOff className="w-3.5 h-3.5" />
+                  <EyeOff className="w-3.5 h-3.5 shrink-0" />
                   CF IDs ({cfIds.length})
                 </button>
               </div>
@@ -120,7 +127,7 @@ export const RoadmapView: React.FC<Props> = ({ progress, onOpenModule }) => {
 
       {renderSection(
         'Track B — Placement & Classic DSA Extensions (Modules P1–P3)',
-        'Completes Lectures 44–149 of the Love Babbar playlist: Linked Lists, Trees/Tries/Heaps, and Graphs/DP.',
+        'Covers Lectures 25–30 & 42–53 of the Love Babbar playlist: Pointers & Dynamic Memory, OOPs & C++ Internals, and Linked Lists.',
         DSA_MODULES
       )}
     </div>

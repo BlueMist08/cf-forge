@@ -100,7 +100,7 @@ export const PROOF_CARDS: ProofCard[] = [
     counterexample: 'Sorting by earliest START time fails on `[1, 100], [2, 3], [4, 5]`; sorting by shortest LENGTH fails on `[1, 10], [8, 12], [11, 20]`.',
     check: {
       id: 'pc-5',
-      prompt: 'For intervals `[1, 5], [4, 6], [6, 10]` (where endpoints touching at 6 overlaps unless strict? Wait: assume `[4, 7]`), which order guarantees maximum non-overlapping intervals?',
+      prompt: 'For intervals `[1, 5]`, `[4, 7]`, and `[6, 10]` (where `[1, 5]` and `[6, 10]` do not overlap), which sorting rule guarantees the maximum number of non-overlapping intervals?',
       options: [
         'Sort by shortest duration `R - L`',
         'Sort by earliest start `L`',

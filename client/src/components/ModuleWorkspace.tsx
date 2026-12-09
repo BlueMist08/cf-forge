@@ -22,6 +22,7 @@ interface Props {
   subTab: ModuleSubTab;
   progress: UserProgress;
   selectedProblemId?: string;
+  initialLessonIdx?: number;
   initialColdMode?: boolean;
   onChangeSubTab: (tab: ModuleSubTab) => void;
   onCompleteCheck: (checkId: string) => void;
@@ -53,6 +54,7 @@ export const ModuleWorkspace: React.FC<Props> = ({
   subTab,
   progress,
   selectedProblemId,
+  initialLessonIdx,
   initialColdMode,
   onChangeSubTab,
   onCompleteCheck,
@@ -85,53 +87,53 @@ export const ModuleWorkspace: React.FC<Props> = ({
   return (
     <div className="space-y-6">
       {/* Unified 4-Tab Module Switcher */}
-      <div className="flex flex-wrap items-center gap-2 p-1.5 rounded-2xl bg-slate-900/80 border border-slate-800">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 p-1.5 rounded-2xl bg-slate-900/80 border border-slate-800">
         <button
           onClick={() => onChangeSubTab('videos')}
-          className={`flex-1 min-w-[150px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
+          className={`inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
             subTab === 'videos'
               ? 'bg-rose-500 text-slate-950'
               : 'text-slate-300 hover:bg-slate-800/70'
           }`}
         >
-          <PlayCircle className="w-4 h-4" />
-          0. Watch Videos ({watchedCount}/{allScopeVideoIds.length})
+          <PlayCircle className="w-4 h-4 shrink-0" />
+          <span>0. Watch Videos ({watchedCount}/{allScopeVideoIds.length})</span>
         </button>
 
         <button
           onClick={() => onChangeSubTab('learn')}
-          className={`flex-1 min-w-[150px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
+          className={`inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
             subTab === 'learn'
               ? 'bg-cyan-500 text-slate-950'
               : 'text-slate-300 hover:bg-slate-800/70'
           }`}
         >
-          <BookOpen className="w-4 h-4" />
-          1. Learn &amp; Explain
+          <BookOpen className="w-4 h-4 shrink-0" />
+          <span>1. Learn &amp; Explain ({module.mentalModels.length})</span>
         </button>
 
         <button
           onClick={() => onChangeSubTab('practice')}
-          className={`flex-1 min-w-[150px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
+          className={`inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
             subTab === 'practice'
               ? 'bg-emerald-500 text-slate-950'
               : 'text-slate-300 hover:bg-slate-800/70'
           }`}
         >
-          <Code2 className="w-4 h-4" />
-          2. Practice ({solvedCount}/{practiceList.length})
+          <Code2 className="w-4 h-4 shrink-0" />
+          <span>2. Practice ({solvedCount}/{practiceList.length})</span>
         </button>
 
         <button
           onClick={() => onChangeSubTab('cf-ids')}
-          className={`flex-1 min-w-[150px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
+          className={`inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
             subTab === 'cf-ids'
               ? 'bg-amber-400 text-slate-950'
               : 'text-slate-300 hover:bg-slate-800/70'
           }`}
         >
-          <EyeOff className="w-4 h-4" />
-          3. Codeforces IDs ({cfIds.length}, No Hints)
+          <EyeOff className="w-4 h-4 shrink-0" />
+          <span>3. CF IDs ({cfIds.length}, No Hints)</span>
         </button>
       </div>
 
@@ -154,6 +156,7 @@ export const ModuleWorkspace: React.FC<Props> = ({
       {subTab === 'learn' && (
         <ConceptStudio
           module={module}
+          initialLessonIdx={initialLessonIdx}
           completedConcepts={progress.completedConcepts}
           completedChecks={progress.completedChecks}
           onCompleteCheck={onCompleteCheck}
