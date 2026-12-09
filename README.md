@@ -6,18 +6,23 @@
 
 ## Features
 
-- **16 Structured Modules (Modules 0–12 + Placement Tracks P1–P3)** synced with the 149-lecture Love Babbar DSA playlist:
-  - **0. Watch Videos**: Ordered short YouTube playlists (97+ verified videos across all modules and math tiers) with inline playback, watched tracking, and support for swapping or adding your own YouTube links.
+- **16 Structured Modules (Modules 0–12 + Placement Tracks P1–P3)** synced with the 149-lecture Love Babbar DSA playlist (**71 interactive line-by-line lessons** & **70 Quick Checks** total):
+  - **Exhaustive Mastery Depth (Modules 5–12 & P1–P3)**: Every advanced module includes a **Complete Topic Coverage Map** (trigger signals, complexities, and traps) plus 4–7 deep lessons covering Modular Inverse/SPF Sieve/`nCr`, Interval/Sliding Window/Difference Arrays, First/Last-True Binary Search & Float Precision, Backtracking/N-Queens/Inversions, Monotonic Stack/Histogram/Deque/Two-Heaps, Euler Tour/Binary Lifting LCA/Bitwise Trie, Multi-Source & 0-1 BFS/Kahn's Topo/Dijkstra/DSU/Bellman-Ford/Floyd-Warshall, 1D/Grid/Knapsack/Edit Distance/LIS/Interval/Tree/Bitmask DP, Smart Pointers/OOPs Virtual Dispatch, and Floyd's Cycle Entry/`O(1)` LRU Cache.
+  - **0. Watch Videos**: Ordered YouTube playlists (**140 verified videos total** across all modules, math tiers, and Thinking Lab) with exact durations, inline playback, watched tracking, and support for swapping or adding your own YouTube links.
   - **1. Learn & Explain**: "Before You Code" prerequisites, plain-English analogies, interactive **Line-by-Line Code Dissector** (with live `g++` custom input execution), visualizers, and quick checks.
   - **2. Practice (10 per module — 160 total)**: Original non-Codeforces C++ problems with progressive hints, step-by-step logic walkthroughs, **Crack the Logic** pre-code reasoning trainer, **Cold-Solve Mode**, and local `g++` judging.
-  - **3. Codeforces IDs (207 unique IDs, Zero Hints)**: Spoiler-free clickable Codeforces Problem IDs (no names, tags, or technique hints) with manual & handle-sync solved checkboxes.
+  - **3. Codeforces IDs (215 unique IDs, Zero Hints)**: Spoiler-free clickable Codeforces Problem IDs (no names, tags, or technique hints) with manual & handle-sync solved checkboxes.
 - **CF Maths Studio (800 – 1900+)**: 4 rating tiers (`800–1000`, `1100–1300`, `1400–1600`, `1700–1900+`) with runnable C++ math lessons, 20 quick math drills, 40 original math C++ problems, 70 spoiler-free Codeforces math IDs, and a collapsible Formula Cheat Sheet.
 - **Logic & Thinking Lab**:
   - **Crack the Logic** pre-code 3-step puzzles (`Small Example` → `Key Observation` → `Edge-Case Trap`) with optional editor lock.
   - **12 "Why It Works" Proof Cards** (Invariants, Greedy Exchange, Two Pointers, Binary Search, Contribution, DP/Graphs).
-  - **10 Problem-Solving & Intuition Videos** (Errichto, TLE Eliminators CP-31, Back To Back SWE, Colin Galen).
+  - **24 Rating-Tiered Thinking & Intuition Videos** organized across `800–1000`, `1100–1300`, `1400–1600`, and `1700–1900` (Errichto, William Lin, Priyansh / TLE Eliminators CP-31, Back To Back SWE, Colin Galen) with Core Intuition summaries and direct links to matching proof cards and practice modules.
   - **Missed Observation Log**: Searchable 1-line insight journal.
-- **Progress Backup & Restore**: Download/upload `.json` backups and save local disk snapshots (`server/data/backups/`).
+- **Productivity & Navigation**:
+  - **Today's Session**: Primary Next-Module CTA, customizable **Daily Practice Goal & Active Streak** tracker, and expandable **Spaced Review Queue**.
+  - **Global Search (`Ctrl+K`)**: Instant search across all modules, lessons, practice problems, videos, and proof cards.
+  - **Pattern Recognition Arena**: Timed constraint-to-algorithm drills.
+  - **Responsive UI & Progress Backup**: Collapsible mobile drawer, sticky desktop sidebar, and `.json` backup/restore + local disk snapshots (`server/data/backups/`).
 
 ---
 
