@@ -13,6 +13,7 @@ import {
 import { syncCodeforcesHandle } from '../api';
 import { ALL_MODULES } from '../data/curriculum';
 import { cfIdToUrl, getAllUniqueCfIds, getModuleCfIds } from '../data/cfProblemIds';
+import { getCfRating, getRatingBadgeClass } from '../data/cfRatings';
 
 interface Props {
   cfHandle: string;
@@ -37,6 +38,7 @@ export const CodeforcesSyncView: React.FC<Props> = ({
   const [offline, setOffline] = useState(false);
   const [filterModuleId, setFilterModuleId] = useState<string>('all');
   const [hideSolved, setHideSolved] = useState(false);
+  const [sortByRating, setSortByRating] = useState(false);
 
   const solvedSet = useMemo(
     () => new Set([...cfSolvedIds, ...cfManualSolvedIds]),
@@ -51,10 +53,16 @@ export const CodeforcesSyncView: React.FC<Props> = ({
     return base.map((m) => {
       const ids = getModuleCfIds(m.id);
       const solvedCount = ids.filter((id) => solvedSet.has(id)).length;
-      const filteredIds = hideSolved ? ids.filter((id) => !solvedSet.has(id)) : ids;
+      let filteredIds = hideSolved ? ids.filter((id) => !solvedSet.has(id)) : ids;
+      if (sortByRating) {
+        filteredIds = [...filteredIds].sort((a, b) => {
+          const diff = (getCfRating(a) ?? 9999) - (getCfRating(b) ?? 9999);
+          return diff !== 0 ? diff : a.localeCompare(b, undefined, { numeric: true });
+        });
+      }
       return { module: m, allIds: ids, visibleIds: filteredIds, solvedCount };
     });
-  }, [filterModuleId, hideSolved, solvedSet]);
+  }, [filterModuleId, hideSolved, sortByRating, solvedSet]);
 
   const handleSync = async () => {
     const clean = handleInput.trim();
@@ -152,15 +160,26 @@ export const CodeforcesSyncView: React.FC<Props> = ({
           </select>
         </div>
 
-        <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={hideSolved}
-            onChange={(e) => setHideSolved(e.target.checked)}
-            className="accent-emerald-500"
-          />
-          Hide already solved IDs
-        </label>
+        <div className="flex flex-wrap items-center gap-4">
+          <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={sortByRating}
+              onChange={(e) => setSortByRating(e.target.checked)}
+              className="accent-cyan-500"
+            />
+            Sort by rating ↑
+          </label>
+          <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={hideSolved}
+              onChange={(e) => setHideSolved(e.target.checked)}
+              className="accent-emerald-500"
+            />
+            Hide already solved IDs
+          </label>
+        </div>
       </div>
 
       {/* Per-module ID grids (strictly IDs only) */}
@@ -193,6 +212,7 @@ export const CodeforcesSyncView: React.FC<Props> = ({
               <div className="flex flex-wrap gap-2">
                 {visibleIds.map((cfId) => {
                   const isSolved = solvedSet.has(cfId);
+                  const rating = getCfRating(cfId);
                   return (
                     <div
                       key={`${module.id}-${cfId}`}
@@ -223,6 +243,13 @@ export const CodeforcesSyncView: React.FC<Props> = ({
                         {cfId}
                         <ExternalLink className="w-3 h-3 opacity-60" />
                       </a>
+                      {rating !== undefined && (
+                        <span
+                          className={`px-1.5 py-0.5 rounded border text-[10px] font-semibold ${getRatingBadgeClass(rating)}`}
+                        >
+                          {rating}
+                        </span>
+                      )}
                     </div>
                   );
                 })}

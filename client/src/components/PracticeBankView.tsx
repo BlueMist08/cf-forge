@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  ArrowRight,
   CheckCircle2,
   Eye,
   HelpCircle,
@@ -10,6 +11,7 @@ import {
 } from 'lucide-react';
 import { ModuleDefinition, ObservationEntry, PracticeProblem, UserProgress } from '../data/types';
 import { getProblemsForModule } from '../data/practice';
+import { getPracticeProblemRating, getRatingBadgeClass } from '../data/cfRatings';
 import { CrackLogicCard } from './CrackLogicCard';
 import { CppEditorPanel } from './editor/CppEditorPanel';
 import { RichText } from './RichText';
@@ -81,6 +83,15 @@ export const PracticeBankView: React.FC<Props> = ({
   }
 
   const solvedCount = problems.filter((p) => Boolean(progress.solvedLabs[p.id])).length;
+  const activeRating = getPracticeProblemRating(activeProblem);
+  const activeIdx = Math.max(0, problems.findIndex((p) => p.id === activeProblem.id));
+  const nextUnsolved = (() => {
+    for (let step = 1; step < problems.length; step++) {
+      const candidate = problems[(activeIdx + step) % problems.length];
+      if (!progress.solvedLabs[candidate.id]) return candidate;
+    }
+    return undefined;
+  })();
   const draftKey = coldMode ? `${activeProblem.id}__cold` : activeProblem.id;
   const formatClock = (sec: number) =>
     `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
@@ -139,17 +150,24 @@ export const PracticeBankView: React.FC<Props> = ({
                 }`}
               >
                 <div className="flex items-center justify-between gap-1 text-[10px] font-mono">
-                  <span
-                    className={`px-1.5 py-0.5 rounded ${
-                      p.difficulty === 'Warmup'
-                        ? 'bg-emerald-500/15 text-emerald-300'
-                        : p.difficulty === 'Core'
-                        ? 'bg-cyan-500/15 text-cyan-300'
-                        : 'bg-amber-500/15 text-amber-300'
-                    }`}
-                  >
-                    #{p.order} {p.difficulty}
-                  </span>
+                  <div className="flex items-center gap-1 min-w-0">
+                    <span
+                      className={`px-1.5 py-0.5 rounded shrink-0 ${
+                        p.difficulty === 'Warmup'
+                          ? 'bg-emerald-500/15 text-emerald-300'
+                          : p.difficulty === 'Core'
+                          ? 'bg-cyan-500/15 text-cyan-300'
+                          : 'bg-amber-500/15 text-amber-300'
+                      }`}
+                    >
+                      #{p.order} {p.difficulty}
+                    </span>
+                    <span
+                      className={`px-1.5 py-0.5 rounded border text-[10px] font-semibold shrink-0 ${getRatingBadgeClass(getPracticeProblemRating(p))}`}
+                    >
+                      ~{getPracticeProblemRating(p)}
+                    </span>
+                  </div>
                   {isCold ? (
                     <ShieldCheck className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                   ) : isSolved ? (
@@ -169,6 +187,9 @@ export const PracticeBankView: React.FC<Props> = ({
           <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
             <span className="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
               Problem {activeProblem.order} of {problems.length} • {activeProblem.difficulty}
+            </span>
+            <span className={`px-2 py-0.5 rounded border font-semibold ${getRatingBadgeClass(activeRating)}`}>
+              ~CF {activeRating}
             </span>
             <span className="text-slate-400">{activeProblem.playlistRef}</span>
           </div>
@@ -194,9 +215,24 @@ export const PracticeBankView: React.FC<Props> = ({
       </div>
 
       {solvedBanner && (
-        <div className="p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-200 flex items-center gap-2 text-sm font-semibold">
-          <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-          <span>{solvedBanner}</span>
+        <div className="p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-200 flex flex-wrap items-center justify-between gap-3 text-sm font-semibold">
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+            <span>{solvedBanner}</span>
+          </div>
+          {nextUnsolved ? (
+            <button
+              type="button"
+              onClick={() => onSelectProblem(nextUnsolved.id)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-bold transition-colors"
+            >
+              Next Unsolved (#{nextUnsolved.order}) <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          ) : (
+            <span className="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/30 text-xs text-emerald-200">
+              All {problems.length} solved!
+            </span>
+          )}
         </div>
       )}
 

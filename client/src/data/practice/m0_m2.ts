@@ -1105,7 +1105,7 @@ int main() {
     testCases: [
       { id: 't1', name: '10^18 mod', input: '1000000 1000000 1000000\n', expectedOutput: '49' },
       { id: 't2', name: 'Small', input: '2 3 4\n', expectedOutput: '24' },
-      { id: 't3', name: '10^9 cube', input: '1000000000 1000000000 1000000000\n', expectedOutput: '999999657', hidden: true },
+      { id: 't3', name: '10^9 cube', input: '1000000000 1000000000 1000000000\n', expectedOutput: '999999664', hidden: true },
     ],
   },
   {
@@ -1365,7 +1365,7 @@ int main() {
 }`,
     testCases: [
       { id: 't1', name: 'n=3', input: '3\n', expectedOutput: '14' },
-      { id: 't2', name: 'n=1000000', input: '1000000\n', expectedOutput: '833332979' },
+      { id: 't2', name: 'n=1000000', input: '1000000\n', expectedOutput: '163183' },
     ],
   },
   {

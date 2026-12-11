@@ -289,7 +289,7 @@ export const CrackLogicCard: React.FC<Props> = ({
             {[
               '1. Trace Example 1 by hand on small numbers',
               `2. Match constraints (${problem.constraintsText}) to target O(...)`,
-              '3. Note edge case (`n=0/1`, overflow, negatives) in Scratchpad',
+              '3. Note boundary/edge cases (min/max inputs, overflow, negatives, ties) in Scratchpad',
             ].map((label, idx) => {
               const checked = checklist[idx];
               return (

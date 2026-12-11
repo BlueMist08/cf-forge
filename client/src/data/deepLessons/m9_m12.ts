@@ -269,6 +269,31 @@ int main() {
         correctIndex: 0,
         explanation: 'Amortized `O(N)`! No matter how many pops happen in one iteration, across ALL `N` iterations total pops never exceed `N`.',
       },
+      {
+        id: 'mc-9-code',
+        kind: 'mini-code',
+        prompt: 'Read a bracket string `s` made of `( ) [ ] { }`. Using `std::stack<char>`, print `YES` if all brackets match cleanly, else `NO`.',
+        code: '// Input: {[()]} -> YES   |   ([)] -> NO',
+        hint: "Push opening brackets onto `st`. On a closing bracket, fail immediately if `st.empty()` or `st.top()` isn't its matching opener; pop otherwise. At the end return `st.empty()`!",
+        explanation: 'LIFO matching guarantees the most recently opened bracket must be the very next one closed.',
+        starterCode: `#include <iostream>
+#include <stack>
+#include <string>
+using namespace std;
+
+int main() {
+    string s;
+    cin >> s;
+    // Check if s is balanced using stack<char> and print YES or NO
+    
+    return 0;
+}`,
+        testCases: [
+          { id: 't1', name: 'Nested balanced', input: '{[()]}\n', expectedOutput: 'YES' },
+          { id: 't2', name: 'Crossed brackets', input: '([)]\n', expectedOutput: 'NO' },
+          { id: 't3', name: 'Unclosed openers', input: '(((\n', expectedOutput: 'NO', hidden: true },
+        ],
+      },
     ],
   },
 
@@ -637,6 +662,37 @@ int main() {
         ],
         correctIndex: 0,
         explanation: 'Winning at bit `29` outweighs every smaller bit combined, so greedy decisions MUST start at the highest bit.',
+      },
+      {
+        id: 'mc-10-code',
+        kind: 'mini-code',
+        prompt: 'Read `n` and `n - 1` undirected edges of a tree rooted at `1`. Print the subtree size `sub[1] ... sub[n]` space-separated using Tree DFS.',
+        code: '// Input: 5 / 1 2 / 1 3 / 2 4 / 2 5  ->  Output: 5 3 1 1 1',
+        hint: 'Set `sub[u] = 1`, loop `for (int v : adj[u]) if (v != p) { dfs(v, u); sub[u] += sub[v]; }`.',
+        explanation: 'Passing parent `p` prevents walking backward up the undirected tree edge; child subtrees finish before accumulating into `sub[u]`.',
+        starterCode: `#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    int n;
+    cin >> n;
+    vector<vector<int>> adj(n + 1);
+    for (int i = 0; i < n - 1; i++) {
+        int u, v;
+        cin >> u >> v;
+        adj[u].push_back(v);
+        adj[v].push_back(u);
+    }
+    // Compute sub[1..n] with DFS rooted at 1 and print space-separated
+    
+    return 0;
+}`,
+        testCases: [
+          { id: 't1', name: '5-node tree', input: '5\n1 2\n1 3\n2 4\n2 5\n', expectedOutput: '5 3 1 1 1' },
+          { id: 't2', name: '4-node star', input: '4\n1 2\n1 3\n1 4\n', expectedOutput: '4 1 1 1' },
+          { id: 't3', name: 'Single root node', input: '1\n', expectedOutput: '1', hidden: true },
+        ],
       },
     ],
   },
@@ -1007,6 +1063,38 @@ int main() {
         correctIndex: 0,
         explanation: '0-1 BFS keeps the deque sorted by distance `{d, d+1}` in linear `O(V + E)` time!',
       },
+      {
+        id: 'mc-11-code',
+        kind: 'mini-code',
+        prompt: 'Read `n`, `m`, and `m` undirected unweighted edges (`1..n`). Run BFS from node `1` and print the shortest edge distance to node `n` (or `-1` if unreachable).',
+        code: '// Input: 4 4 / 1 2 / 2 3 / 3 4 / 1 3  ->  Output: 2',
+        hint: 'Create `vector<int> dist(n + 1, -1);`, set `dist[1] = 0; q.push(1);`, and set `dist[v] = dist[u] + 1` right when pushing unvisited `v` (`dist[v] == -1`).',
+        explanation: 'Level-by-level BFS visits nodes in non-decreasing distance from source `1`, guaranteeing `dist[n]` is shortest!',
+        starterCode: `#include <iostream>
+#include <vector>
+#include <queue>
+using namespace std;
+
+int main() {
+    int n, m;
+    cin >> n >> m;
+    vector<vector<int>> adj(n + 1);
+    for (int i = 0; i < m; i++) {
+        int u, v;
+        cin >> u >> v;
+        adj[u].push_back(v);
+        adj[v].push_back(u);
+    }
+    // Run BFS from 1 and print dist[n] (or -1)
+    
+    return 0;
+}`,
+        testCases: [
+          { id: 't1', name: 'Shortcut edge', input: '4 4\n1 2\n2 3\n3 4\n1 3\n', expectedOutput: '2' },
+          { id: 't2', name: 'Disconnected target', input: '4 2\n1 2\n2 3\n', expectedOutput: '-1' },
+          { id: 't3', name: 'Single node n=1', input: '1 0\n', expectedOutput: '0', hidden: true },
+        ],
+      },
     ],
   },
 
@@ -1374,6 +1462,34 @@ int main() {
         ],
         correctIndex: 0,
         explanation: 'C++ precedence trap: `==` beats `&`! Always write `!(mask & (1 << i))` or `((mask & (1 << i)) == 0)`.',
+      },
+      {
+        id: 'mc-12-code',
+        kind: 'mini-code',
+        prompt: 'Frog 1 Mini-DP: Read `n` (`1 <= n <= 10^5`) and stone heights `h[0..n-1]`. Starting on stone `0`, each jump can advance `+1` or `+2` stones paying `|h[j] - h[i]|`. Print the minimum cost to reach stone `n - 1`.',
+        code: '// Input: 4 / 10 30 40 20  ->  Output: 30',
+        hint: 'Set `dp[0] = 0`; for `i = 1..n-1`, `dp[i] = dp[i-1] + abs(h[i] - h[i-1])`, and if `i >= 2` take `min(dp[i], dp[i-2] + abs(h[i] - h[i-2]))` in `long long`!',
+        explanation: 'Optimal substructure: the cheapest path ending at stone `i` must come from either `i - 1` or `i - 2`.',
+        starterCode: `#include <iostream>
+#include <vector>
+#include <cmath>
+#include <algorithm>
+using namespace std;
+
+int main() {
+    int n;
+    cin >> n;
+    vector<long long> h(n);
+    for (int i = 0; i < n; i++) cin >> h[i];
+    // Compute minimum DP cost to reach stone n - 1
+    
+    return 0;
+}`,
+        testCases: [
+          { id: 't1', name: '4 stones sample', input: '4\n10 30 40 20\n', expectedOutput: '30' },
+          { id: 't2', name: '6 stones jump-skip', input: '6\n30 10 60 10 60 50\n', expectedOutput: '40' },
+          { id: 't3', name: 'Single stone n=1', input: '1\n5\n', expectedOutput: '0', hidden: true },
+        ],
       },
     ],
   },

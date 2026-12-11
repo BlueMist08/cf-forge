@@ -1413,7 +1413,7 @@ int main() {
 }`,
     testCases: [
       { id: 't1', name: '2^10 % 1000', input: '2 10 1000\n', expectedOutput: '24' },
-      { id: 't2', name: 'Large power', input: '3 1000000000 1000000007\n', expectedOutput: '531032404' },
+      { id: 't2', name: 'Large power', input: '3 1000000000 1000000007\n', expectedOutput: '235939645' },
       { id: 't3', name: 'M=1', input: '5 0 1\n', expectedOutput: '0', hidden: true },
     ],
   },

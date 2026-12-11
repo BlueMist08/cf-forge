@@ -22,6 +22,11 @@ import {
 import { JudgeResponse } from '../api';
 import { cfIdToUrl } from '../data/cfProblemIds';
 import {
+  getCfRating,
+  getPracticeProblemRating,
+  getRatingBadgeClass,
+} from '../data/cfRatings';
+import {
   MATH_TIERS,
   getCumulativeMathCfIds,
   getMathProblemsForTier,
@@ -152,6 +157,7 @@ export const MathStudioView: React.FC<Props> = ({
 
   // Spoiler-free CF IDs scope
   const [cfScope, setCfScope] = useState<'tier' | 'cumulative'>('tier');
+  const [sortByRating, setSortByRating] = useState(false);
 
   const solvedCfSet = useMemo(
     () => new Set([...progress.cfSolvedIds, ...progress.cfManualSolvedIds]),
@@ -189,7 +195,13 @@ export const MathStudioView: React.FC<Props> = ({
 
   const tierDrillsSolved = tier.drills.filter((d) => progress.completedChecks.includes(d.id)).length;
   const tierPracticeSolved = problems.filter((p) => Boolean(progress.solvedLabs[p.id])).length;
-  const tierCfIds = cfScope === 'tier' ? tier.cfProblemIds : getCumulativeMathCfIds(tier.id);
+  const rawTierCfIds = cfScope === 'tier' ? tier.cfProblemIds : getCumulativeMathCfIds(tier.id);
+  const tierCfIds = sortByRating
+    ? [...rawTierCfIds].sort((a, b) => {
+        const diff = (getCfRating(a) ?? 9999) - (getCfRating(b) ?? 9999);
+        return diff !== 0 ? diff : a.localeCompare(b, undefined, { numeric: true });
+      })
+    : rawTierCfIds;
   const cfSolvedInView = tierCfIds.filter((id) => solvedCfSet.has(id)).length;
 
   const formatClock = (sec: number) =>
@@ -742,7 +754,7 @@ export const MathStudioView: React.FC<Props> = ({
                   <button
                     key={p.id}
                     onClick={() => onSelectProblem(p.id)}
-                    className={`text-left px-3 py-2 rounded-lg border text-xs transition-all min-w-0 ${
+                    className={`text-left px-3 py-2 rounded-lg border text-xs transition-all min-w-0 flex flex-col justify-between gap-1 ${
                       isSelected
                         ? 'bg-emerald-500/20 border-emerald-400 text-white'
                         : isSolved
@@ -751,12 +763,19 @@ export const MathStudioView: React.FC<Props> = ({
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1">
-                      <span className="font-mono text-[10px] text-slate-400">
-                        #{p.order} {p.difficulty}
-                      </span>
+                      <div className="flex items-center gap-1 min-w-0">
+                        <span className="font-mono text-[10px] text-slate-400 shrink-0">
+                          #{p.order} {p.difficulty}
+                        </span>
+                        <span
+                          className={`px-1.5 py-0.5 rounded border text-[10px] font-mono font-semibold shrink-0 ${getRatingBadgeClass(getPracticeProblemRating(p))}`}
+                        >
+                          ~{getPracticeProblemRating(p)}
+                        </span>
+                      </div>
                       {isSolved && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />}
                     </div>
-                    <div className="font-semibold truncate mt-0.5">{p.title}</div>
+                    <div className="font-semibold line-clamp-2 leading-snug mt-0.5">{p.title}</div>
                   </button>
                 );
               })}
@@ -766,8 +785,13 @@ export const MathStudioView: React.FC<Props> = ({
           {/* Active Problem Header & Cold-Solve Toggle */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
             <div>
-              <div className="flex items-center gap-2 text-xs text-slate-400 font-mono">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400 font-mono">
                 <span>Problem {activeProblem.order} of {problems.length}</span>
+                <span
+                  className={`px-1.5 py-0.5 rounded border text-[11px] font-semibold ${getRatingBadgeClass(getPracticeProblemRating(activeProblem))}`}
+                >
+                  ~CF {getPracticeProblemRating(activeProblem)}
+                </span>
                 <span>•</span>
                 <span className="text-cyan-300">{activeProblem.playlistRef}</span>
               </div>
@@ -800,12 +824,42 @@ export const MathStudioView: React.FC<Props> = ({
             </div>
           </div>
 
-          {solvedBanner && (
-            <div className="p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-200 flex items-center gap-2 text-sm font-semibold">
-              <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-              <span>{solvedBanner}</span>
-            </div>
-          )}
+          {solvedBanner && (() => {
+            const activeIdx = Math.max(0, problems.findIndex((p) => p.id === activeProblem.id));
+            let nextUnsolved = undefined as (typeof problems)[number] | undefined;
+            for (let step = 1; step < problems.length; step++) {
+              const cand = problems[(activeIdx + step) % problems.length];
+              if (!progress.solvedLabs[cand.id]) {
+                nextUnsolved = cand;
+                break;
+              }
+            }
+            return (
+              <div className="p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-200 flex flex-wrap items-center justify-between gap-3 text-sm font-semibold">
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+                  <span>{solvedBanner}</span>
+                </div>
+                {nextUnsolved ? (
+                  <button
+                    type="button"
+                    onClick={() => onSelectProblem(nextUnsolved.id)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-bold transition-colors"
+                  >
+                    Next Unsolved (#{nextUnsolved.order}) <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => onChangeSubTab('cf-ids')}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-bold transition-colors"
+                  >
+                    Try CF {tier.ratingRange} IDs <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+            );
+          })()}
 
           {/* Statement, I/O & Examples */}
           <div className="rounded-xl bg-slate-900/70 border border-slate-800 p-4 space-y-3 min-w-0">
@@ -999,6 +1053,17 @@ export const MathStudioView: React.FC<Props> = ({
               >
                 All Math IDs Up To This Rating ({getCumulativeMathCfIds(tier.id).length})
               </button>
+              <button
+                type="button"
+                onClick={() => setSortByRating((v) => !v)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border whitespace-nowrap ${
+                  sortByRating
+                    ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
+                    : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                }`}
+              >
+                {sortByRating ? 'Rating ↑' : 'Sort: Default'}
+              </button>
             </div>
           </div>
 
@@ -1009,29 +1074,39 @@ export const MathStudioView: React.FC<Props> = ({
             </span>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5">
             {tierCfIds.map((cfId) => {
               const isSolved = solvedCfSet.has(cfId);
+              const rating = getCfRating(cfId);
               return (
                 <div
                   key={cfId}
-                  className={`rounded-xl border p-2.5 flex items-center justify-between gap-2 transition-colors ${
+                  className={`rounded-xl border p-2.5 flex items-center justify-between gap-2 transition-colors min-w-0 ${
                     isSolved
                       ? 'bg-emerald-950/25 border-emerald-500/40'
                       : 'bg-slate-900/70 border-slate-800 hover:border-slate-600'
                   }`}
                 >
-                  <a
-                    href={cfIdToUrl(cfId)}
-                    target="_blank"
-                    rel="noreferrer"
-                    className={`font-mono text-sm font-bold inline-flex items-center gap-1 hover:underline ${
-                      isSolved ? 'text-emerald-300' : 'text-cyan-300'
-                    }`}
-                  >
-                    {cfId}
-                    <ExternalLink className="w-3 h-3 opacity-60" />
-                  </a>
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <a
+                      href={cfIdToUrl(cfId)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className={`font-mono text-sm font-bold inline-flex items-center gap-1 hover:underline truncate ${
+                        isSolved ? 'text-emerald-300' : 'text-cyan-300'
+                      }`}
+                    >
+                      {cfId}
+                      <ExternalLink className="w-3 h-3 opacity-60 shrink-0" />
+                    </a>
+                    {rating !== undefined && (
+                      <span
+                        className={`px-1.5 py-0.5 rounded border text-[10px] font-mono font-semibold shrink-0 ${getRatingBadgeClass(rating)}`}
+                      >
+                        {rating}
+                      </span>
+                    )}
+                  </div>
 
                   <button
                     onClick={() => onToggleManualCfSolved(cfId)}

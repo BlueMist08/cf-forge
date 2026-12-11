@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { BookmarkPlus, Check, CheckCircle2, ExternalLink, EyeOff } from 'lucide-react';
 import { ModuleDefinition, ObservationEntry, UserProgress } from '../data/types';
 import { cfIdToUrl, getCumulativeCfIds, getModuleCfIds } from '../data/cfProblemIds';
+import { getCfRating, getRatingBadgeClass } from '../data/cfRatings';
 
 interface Props {
   module: ModuleDefinition;
@@ -17,12 +18,19 @@ export const ModuleCodeforcesTab: React.FC<Props> = ({
   onAddObservation,
 }) => {
   const [scope, setScope] = useState<'module' | 'cumulative'>('module');
+  const [sortByRating, setSortByRating] = useState(false);
   const [showObsForm, setShowObsForm] = useState(false);
   const [cfRefInput, setCfRefInput] = useState('');
   const [obsInput, setObsInput] = useState('');
   const [obsSavedToast, setObsSavedToast] = useState(false);
 
-  const ids = scope === 'module' ? getModuleCfIds(module.id) : getCumulativeCfIds(module.id);
+  const rawIds = scope === 'module' ? getModuleCfIds(module.id) : getCumulativeCfIds(module.id);
+  const ids = sortByRating
+    ? [...rawIds].sort((a, b) => {
+        const diff = (getCfRating(a) ?? 9999) - (getCfRating(b) ?? 9999);
+        return diff !== 0 ? diff : a.localeCompare(b, undefined, { numeric: true });
+      })
+    : rawIds;
   const solvedSet = new Set([...progress.cfSolvedIds, ...progress.cfManualSolvedIds]);
   const solvedInView = ids.filter((id) => solvedSet.has(id)).length;
 
@@ -86,6 +94,17 @@ export const ModuleCodeforcesTab: React.FC<Props> = ({
           >
             All Solvable Up To Here ({getCumulativeCfIds(module.id).length})
           </button>
+          <button
+            type="button"
+            onClick={() => setSortByRating((v) => !v)}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold border whitespace-nowrap ${
+              sortByRating
+                ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
+                : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+            }`}
+          >
+            {sortByRating ? 'Rating ↑' : 'Sort: Default'}
+          </button>
         </div>
       </div>
 
@@ -129,29 +148,39 @@ export const ModuleCodeforcesTab: React.FC<Props> = ({
         </span>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5">
         {ids.map((id) => {
           const isSolved = solvedSet.has(id);
+          const rating = getCfRating(id);
           return (
             <div
               key={id}
-              className={`rounded-xl border p-2.5 flex items-center justify-between gap-2 transition-colors ${
+              className={`rounded-xl border p-2.5 flex items-center justify-between gap-2 transition-colors min-w-0 ${
                 isSolved
                   ? 'bg-emerald-950/25 border-emerald-500/40'
                   : 'bg-slate-900/70 border-slate-800 hover:border-slate-600'
               }`}
             >
-              <a
-                href={cfIdToUrl(id)}
-                target="_blank"
-                rel="noreferrer"
-                className={`font-mono text-sm font-bold inline-flex items-center gap-1 hover:underline ${
-                  isSolved ? 'text-emerald-300' : 'text-cyan-300'
-                }`}
-              >
-                {id}
-                <ExternalLink className="w-3 h-3 opacity-60" />
-              </a>
+              <div className="flex items-center gap-1.5 min-w-0">
+                <a
+                  href={cfIdToUrl(id)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={`font-mono text-sm font-bold inline-flex items-center gap-1 hover:underline truncate ${
+                    isSolved ? 'text-emerald-300' : 'text-cyan-300'
+                  }`}
+                >
+                  {id}
+                  <ExternalLink className="w-3 h-3 opacity-60 shrink-0" />
+                </a>
+                {rating !== undefined && (
+                  <span
+                    className={`px-1.5 py-0.5 rounded border text-[10px] font-mono font-semibold shrink-0 ${getRatingBadgeClass(rating)}`}
+                  >
+                    {rating}
+                  </span>
+                )}
+              </div>
 
               <button
                 onClick={() => onToggleManualSolved(id)}

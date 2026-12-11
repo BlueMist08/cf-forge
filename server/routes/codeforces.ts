@@ -26,8 +26,8 @@ codeforcesRouter.get('/user/:handle', async (req, res) => {
 
   try {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 8000);
-    const url = `https://codeforces.com/api/user.status?handle=${encodeURIComponent(handle)}&from=1&count=1500`;
+    const timer = setTimeout(() => controller.abort(), 15000);
+    const url = `https://codeforces.com/api/user.status?handle=${encodeURIComponent(handle)}&from=1&count=10000`;
     const response = await fetch(url, { signal: controller.signal });
     clearTimeout(timer);
 

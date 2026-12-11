@@ -744,6 +744,33 @@ int main() {
         correctIndex: 0,
         explanation: 'A fixed `100` iterations reduces ANY interval by `2^100` regardless of floating-point ULP rounding limits.',
       },
+      {
+        id: 'mc-7-code',
+        kind: 'mini-code',
+        prompt: 'Write a C++ program that reads `n`, target `x`, and a sorted array of `n` integers, then prints the **0-based index** of the first element `>= x` (or `n` if every element is `< x`).',
+        code: '// Input: 5 6  /  2 4 6 6 9  ->  Output: 2',
+        hint: 'Initialize `lo = 0, hi = n - 1, ans = n;`. Whenever `a[mid] >= x`, record `ans = mid;` and search LEFT (`hi = mid - 1`), else set `lo = mid + 1`.',
+        explanation: 'Manual `lower_bound`: keeping `ans = n` handles targets larger than the whole array automatically!',
+        starterCode: `#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    int n;
+    long long x;
+    cin >> n >> x;
+    vector<long long> a(n);
+    for (int i = 0; i < n; i++) cin >> a[i];
+    // Binary search for first index i where a[i] >= x (or print n)
+    
+    return 0;
+}`,
+        testCases: [
+          { id: 't1', name: 'Middle duplicate hit', input: '5 6\n2 4 6 6 9\n', expectedOutput: '2' },
+          { id: 't2', name: 'Larger than all elements', input: '4 100\n-5 0 3 10\n', expectedOutput: '4' },
+          { id: 't3', name: 'Smaller than or equal to first', input: '3 -10\n-10 5 8\n', expectedOutput: '0', hidden: true },
+        ],
+      },
     ],
   },
 
@@ -1020,6 +1047,33 @@ long long sortCount(vector<int> &a, int l, int r) {
         options: ['2 (`mid - i + 1 = 2 - 1 + 1`)', '1', '3'],
         correctIndex: 0,
         explanation: '`3` hops past both remaining elements `{5, 7}` in the sorted left subarray, contributing `2` inversions in `O(1)`.',
+      },
+      {
+        id: 'mc-8-code',
+        kind: 'mini-code',
+        prompt: 'Complete the recursive helper `int digitSum(long long n)` so `main()` prints the sum of decimal digits of `n` (`0 <= n <= 10^18`).',
+        code: '// Input: 9074  ->  Output: 20',
+        hint: 'Base case: `if (n == 0) return 0;`. Recursive step: `return (int)(n % 10) + digitSum(n / 10);`.',
+        explanation: 'Each recursive call strips the last digit (`n % 10`) and shrinks the problem by a factor of `10` (`n / 10`) until reaching `0`.',
+        starterCode: `#include <iostream>
+using namespace std;
+
+int digitSum(long long n) {
+    // Base case & recursive step
+    return 0;
+}
+
+int main() {
+    long long n;
+    cin >> n;
+    cout << digitSum(n) << "\\n";
+    return 0;
+}`,
+        testCases: [
+          { id: 't1', name: 'Sample 9074', input: '9074\n', expectedOutput: '20' },
+          { id: 't2', name: 'Zero base case', input: '0\n', expectedOutput: '0' },
+          { id: 't3', name: '10^18 power of 10', input: '1000000000000000000\n', expectedOutput: '1', hidden: true },
+        ],
       },
     ],
   },

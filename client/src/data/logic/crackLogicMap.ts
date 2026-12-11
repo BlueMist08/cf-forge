@@ -1,11 +1,13 @@
 import { CrackLogicStep } from '../types';
+import { CRACK_LOGIC_EXTRA_1 } from './crackLogicExtra1';
+import { CRACK_LOGIC_EXTRA_2 } from './crackLogicExtra2';
 
 /**
- * 40 curated 3-step pre-code reasoning puzzles ("Crack the Logic"):
+ * Curated 3-step pre-code reasoning puzzles ("Crack the Logic"):
  * Small Example -> Key Observation -> Edge-Case Trap
- * Covering 2 flagship problems from every module (M0-M12, P1-P3) and every CF Maths tier.
+ * Covering 108 core, mastery, advanced (#11–#12), and CF Maths problems (>50% of all banks).
  */
-export const CRACK_LOGIC_BY_PROBLEM: Record<string, CrackLogicStep[]> = {
+const BASE_CRACK_LOGIC_BY_PROBLEM: Record<string, CrackLogicStep[]> = {
   // ---- M0: C++ Zero ----
   'p-m0-01': [
     {
@@ -1174,6 +1176,12 @@ export const CRACK_LOGIC_BY_PROBLEM: Record<string, CrackLogicStep[]> = {
       explanation: 'Counting actual `1`-piles cleanly ignores `0`-stone piles.',
     },
   ],
+};
+
+export const CRACK_LOGIC_BY_PROBLEM: Record<string, CrackLogicStep[]> = {
+  ...BASE_CRACK_LOGIC_BY_PROBLEM,
+  ...CRACK_LOGIC_EXTRA_1,
+  ...CRACK_LOGIC_EXTRA_2,
 };
 
 export function getCrackLogicForProblem(problemId: string): CrackLogicStep[] | undefined {

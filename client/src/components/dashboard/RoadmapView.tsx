@@ -115,7 +115,7 @@ export const RoadmapView: React.FC<Props> = ({ progress, onOpenModule }) => {
       <div className="border-b border-slate-800 pb-4">
         <h2 className="text-xl font-bold text-white">Full 16-Module CP & DSA Roadmap</h2>
         <p className="text-sm text-slate-400 mt-1">
-          Every module includes beginner prerequisites, line-by-line explanations, 10 non-Codeforces practice problems with optional hints, and a large spoiler-free Codeforces ID set.
+          Every module includes beginner prerequisites, line-by-line explanations, 10–12 non-Codeforces practice problems with optional hints, and a large spoiler-free Codeforces ID set.
         </p>
       </div>
 

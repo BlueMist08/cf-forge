@@ -189,6 +189,34 @@ int main() {
         correctIndex: 0,
         explanation: 'Subtracting two `T*` pointers into the same array returns the element count difference (`3 - 1 = 2`).',
       },
+      {
+        id: 'mc-p1-code',
+        kind: 'mini-code',
+        prompt: 'Complete `void swapPtr(int* a, int* b)` using pointer dereferencing (`*a`, `*b`) so `main()` swaps `x` and `y` and prints them.',
+        code: '// Input: 3 8  ->  Output: 8 3',
+        hint: 'Write `int tmp = *a; *a = *b; *b = tmp;` inside `swapPtr`.',
+        explanation: 'Passing `&x` and `&y` lets `swapPtr` mutate the caller variables directly through dereferenced addresses.',
+        starterCode: `#include <iostream>
+using namespace std;
+
+void swapPtr(int* a, int* b) {
+    // Swap the values pointed to by a and b
+    
+}
+
+int main() {
+    int x, y;
+    cin >> x >> y;
+    swapPtr(&x, &y);
+    cout << x << " " << y << "\\n";
+    return 0;
+}`,
+        testCases: [
+          { id: 't1', name: '3 and 8', input: '3 8\n', expectedOutput: '8 3' },
+          { id: 't2', name: 'Negative and zero', input: '-5 0\n', expectedOutput: '0 -5' },
+          { id: 't3', name: 'Equal numbers', input: '7 7\n', expectedOutput: '7 7', hidden: true },
+        ],
+      },
     ],
   },
 
@@ -397,6 +425,39 @@ int main() {
         ],
         correctIndex: 0,
         explanation: 'Always write `bool operator<(const T &o) const` so immutable containers (`set`, `map`, `priority_queue`) can invoke it!',
+      },
+      {
+        id: 'mc-p2-code',
+        kind: 'mini-code',
+        prompt: 'Given `struct Student { string name; int score; };` and `n` students, use `sort` with a custom comparator (highest `score` first; tie-break by smaller `name`) and print the top student’s name.',
+        code: '// Input: 3 / Bob 90 / Alice 90 / Zed 85  ->  Output: Alice',
+        hint: 'Write `if (a.score != b.score) return a.score > b.score; return a.name < b.name;` in a lambda or `operator<`, then print `v[0].name`.',
+        explanation: 'Custom comparators make ranking ties clean and bug-free without negating strings or packing tuples.',
+        starterCode: `#include <iostream>
+#include <vector>
+#include <string>
+#include <algorithm>
+using namespace std;
+
+struct Student {
+    string name;
+    int score;
+};
+
+int main() {
+    int n;
+    cin >> n;
+    vector<Student> v(n);
+    for (int i = 0; i < n; i++) cin >> v[i].name >> v[i].score;
+    // Sort v (score descending, then name ascending) and print v[0].name
+    
+    return 0;
+}`,
+        testCases: [
+          { id: 't1', name: 'Tie broken alphabetically', input: '3\nBob 90\nAlice 90\nZed 85\n', expectedOutput: 'Alice' },
+          { id: 't2', name: 'Clear winner', input: '2\nAmy 70\nRaj 95\n', expectedOutput: 'Raj' },
+          { id: 't3', name: 'Single student', input: '1\nSolo 10\n', expectedOutput: 'Solo', hidden: true },
+        ],
       },
     ],
   },
@@ -621,6 +682,52 @@ public:
         ],
         correctIndex: 0,
         explanation: 'The list only tells you WHICH node sits at `tail->prev`; storing `key` on `DNode` lets you delete that exact key from the HashMap immediately.',
+      },
+      {
+        id: 'mc-p3-code',
+        kind: 'mini-code',
+        prompt: 'Complete `Node* reverseList(Node* head)` iteratively (`prev`, `curr`, `nxt`) so `main()` reverses the `n`-node linked list and prints its values.',
+        code: '// Input: 4 / 1 2 3 4  ->  Output: 4 3 2 1',
+        hint: 'Loop `while (curr) { Node* nxt = curr->next; curr->next = prev; prev = curr; curr = nxt; }` and `return prev;`!',
+        explanation: 'Saving `curr->next` before reversing the link prevents losing the rest of the chain in `O(N)` time and `O(1)` memory.',
+        starterCode: `#include <iostream>
+using namespace std;
+
+struct Node {
+    int val;
+    Node* next;
+    Node(int v) : val(v), next(nullptr) {}
+};
+
+Node* reverseList(Node* head) {
+    // Iteratively reverse links and return the new head
+    return head;
+}
+
+int main() {
+    int n;
+    cin >> n;
+    Node *head = nullptr, *tail = nullptr;
+    for (int i = 0; i < n; i++) {
+        int x;
+        cin >> x;
+        Node* nd = new Node(x);
+        if (!head) head = tail = nd;
+        else { tail->next = nd; tail = nd; }
+    }
+    head = reverseList(head);
+    for (Node* p = head; p; p = p->next) {
+        if (p != head) cout << ' ';
+        cout << p->val;
+    }
+    cout << "\\n";
+    return 0;
+}`,
+        testCases: [
+          { id: 't1', name: '4 elements', input: '4\n1 2 3 4\n', expectedOutput: '4 3 2 1' },
+          { id: 't2', name: 'Single node', input: '1\n42\n', expectedOutput: '42' },
+          { id: 't3', name: 'Negatives & zero', input: '3\n-5 0 9\n', expectedOutput: '9 0 -5', hidden: true },
+        ],
       },
     ],
   },

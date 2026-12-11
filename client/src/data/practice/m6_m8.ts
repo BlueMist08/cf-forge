@@ -13,7 +13,7 @@ export const PRACTICE_M6_M8: PracticeProblem[] = [
     inputFormat: 'Line 1: `n B` (`1 <= n <= 10^5`, `0 <= B <= 10^12`). Line 2: `n` integers (`1 <= p[i] <= 10^9`).',
     outputFormat: 'Maximum count of items.',
     constraintsText: '1 <= n <= 10^5',
-    examples: [{ input: '5 10\n4 2 7 1 3', output: '3', note: '1 + 2 + 3 = 6 <= 10 (adding 4 gives 10 -> actually 1+2+3+4 = 10 -> 4 items!).' }],
+    examples: [{ input: '5 10\n4 2 7 1 3', output: '4', note: 'Sort prices -> [1, 2, 3, 4, 7]. Buying 1 + 2 + 3 + 4 = 10 <= 10 gives 4 items.' }],
     hints: [
       'To maximize item count, always buy the CHEAPEST items first!',
       'Sort ascending with `sort(p.begin(), p.end())` and keep adding while `spent + x <= B`.',
@@ -238,7 +238,7 @@ int main() {
     inputFormat: 'Line 1: `n limit` (`1 <= n <= 10^5`, `1 <= w[i] <= limit <= 10^9`). Line 2: `n` weights.',
     outputFormat: 'Minimum boats needed.',
     constraintsText: '1 <= n <= 10^5',
-    examples: [{ input: '4 5\n3 2 2 1', output: '3', note: '(3,2), (2,1), (2).' }],
+    examples: [{ input: '4 5\n3 2 2 1', output: '2', note: 'Sort -> [1, 2, 2, 3]. Pair (3, 2) and (2, 1) -> 2 boats!' }],
     hints: [
       'Sort weights ascending. Consider the heaviest person `w[r]`—who can share a boat with them?',
       'Only the lightest person `w[l]` has a chance! If `w[l] + w[r] <= limit`, pair them (`l++`); either way, `w[r]` takes a boat (`r--`, `boats++`).',
@@ -279,7 +279,7 @@ int main() {
     return 0;
 }`,
     testCases: [
-      { id: 't1', name: 'Sample', input: '4 5\n3 2 2 1\n', expectedOutput: '3' },
+      { id: 't1', name: 'Sample', input: '4 5\n3 2 2 1\n', expectedOutput: '2' },
       { id: 't2', name: 'All solo', input: '3 5\n4 4 4\n', expectedOutput: '3' },
     ],
   },
@@ -1621,7 +1621,7 @@ int main() {
     inputFormat: 'Line 1: `n`. Next `n` lines: `n` integers (`0` or `1`).',
     outputFormat: 'Total simple paths.',
     constraintsText: '1 <= n <= 5',
-    examples: [{ input: '3\n1 1 0\n1 1 1\n0 1 1', output: '2' }],
+    examples: [{ input: '3\n1 1 0\n1 1 1\n0 1 1', output: '4' }],
     hints: [
       'Mark `vis[r][c] = true` on entering a cell, explore all 4 directions, then set `vis[r][c] = false` when leaving (backtracking!).',
     ],
@@ -1664,7 +1664,7 @@ int main() {
     return 0;
 }`,
     testCases: [
-      { id: 't1', name: '3x3', input: '3\n1 1 0\n1 1 1\n0 1 1\n', expectedOutput: '2' },
+      { id: 't1', name: '3x3', input: '3\n1 1 0\n1 1 1\n0 1 1\n', expectedOutput: '4' },
       { id: 't2', name: 'Blocked start', input: '2\n0 1\n1 1\n', expectedOutput: '0' },
     ],
   },

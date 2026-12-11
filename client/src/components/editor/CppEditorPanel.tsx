@@ -5,6 +5,7 @@ import { oneDark } from '@codemirror/theme-one-dark';
 import { Play, Terminal, CheckCircle2, XCircle, Clock, AlertTriangle, Sparkles, Zap, RotateCcw } from 'lucide-react';
 import { TestCase } from '../../data/types';
 import { askSocraticCoach, JudgeResponse, runJudge } from '../../api';
+import { RichText } from '../RichText';
 
 interface Props {
   problemId: string;
@@ -319,25 +320,25 @@ int main() {
               <p className="text-slate-400">
                 Runs offline static diagnostics by default (checking overflow, loop bounds, complexity, and counter-examples), or uses your Gemini API key if set in Settings.
               </p>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <input
                   type="text"
                   value={coachQuestion}
                   onChange={(e) => setCoachQuestion(e.target.value)}
                   placeholder="Optional: ask what's confusing you (e.g., why did test 2 fail?)"
-                  className="flex-1 px-3 py-2 rounded bg-slate-900 border border-slate-700 text-xs text-slate-100"
+                  className="flex-1 min-w-[200px] px-3 py-2 rounded bg-slate-900 border border-slate-700 text-xs text-slate-100"
                 />
                 <button
                   onClick={handleAskCoach}
                   disabled={coachLoading}
-                  className="px-3 py-2 rounded bg-amber-500 text-slate-950 font-semibold text-xs hover:bg-amber-400 disabled:opacity-50"
+                  className="shrink-0 px-3 py-2 rounded bg-amber-500 text-slate-950 font-semibold text-xs hover:bg-amber-400 disabled:opacity-50"
                 >
                   {coachLoading ? 'Analyzing...' : 'Get Socratic Nudge'}
                 </button>
               </div>
               {coachReply && (
-                <div className="p-3 rounded-lg bg-amber-950/20 border border-amber-500/30 text-amber-100 whitespace-pre-wrap leading-relaxed">
-                  {coachReply}
+                <div className="p-3 rounded-lg bg-amber-950/20 border border-amber-500/30 text-amber-100 whitespace-pre-wrap leading-relaxed break-words">
+                  <RichText text={coachReply} />
                 </div>
               )}
             </div>

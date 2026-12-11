@@ -76,6 +76,7 @@ export interface PracticeProblem {
   logicWalkthrough: string[];
   starterCode: string;
   cpTemplateCode: string;
+  cfRating?: number;
   timeLimitMs?: number;
   testCases: TestCase[];
 }

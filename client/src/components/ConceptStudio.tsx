@@ -550,7 +550,7 @@ export const ConceptStudio: React.FC<Props> = ({
               }}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm"
             >
-              Go to 10 Practice Problems <ArrowRight className="w-4 h-4" />
+              Go to Practice Bank <ArrowRight className="w-4 h-4" />
             </button>
           </div>
         </div>
